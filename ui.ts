@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarDays,
+  Clock,
   ChevronDown,
   Search,
   Plus,
@@ -53,6 +54,7 @@ export function initIcons() {
       ChevronLeft,
       ChevronRight,
       CalendarDays,
+      Clock,
       ChevronDown,
       Search,
       Plus,
@@ -113,4 +115,21 @@ export function place(dialog: HTMLDialogElement, rect?: DOMRect) {
   dialog.style.top =
     Math.max(8, Math.min(innerHeight - h - 8, rect.top - 30)) + "px";
   dialog.style.transformOrigin = (x < rect.left ? "right" : "left") + " 45px";
+}
+
+export function placePicker(picker: HTMLElement, trigger: HTMLElement) {
+  if (!picker.matches(":popover-open")) return;
+  const rect = trigger.getBoundingClientRect();
+  const { offsetHeight: h, offsetWidth: w } = picker;
+  const above = rect.top - 6 - h,
+    below = rect.bottom + 6;
+  const top =
+    below + h <= innerHeight - 8
+      ? below
+      : above >= 8
+        ? above
+        : Math.min(below, innerHeight - h - 8);
+  picker.style.top = Math.max(8, top) + "px";
+  picker.style.left =
+    Math.max(8, Math.min(innerWidth - w - 8, rect.left)) + "px";
 }

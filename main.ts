@@ -1,3 +1,4 @@
+import { initTimePickers } from "./time-picker";
 import { initDatePicker } from "./date-picker";
 import { beginDrag } from "./drag";
 import "@fontsource-variable/inter";
@@ -43,6 +44,7 @@ const editor = get<HTMLDialogElement>("#editor"),
   form = get<HTMLFormElement>("form"),
   query = get<HTMLInputElement>("#query");
 const field = (name: string) => get<HTMLInputElement>("[name=" + name + "]");
+const validateTimes = initTimePickers(editor, field("start"), field("end"));
 const syncDatePicker = initDatePicker(editor, field("date"));
 const hour = parseFloat(
   getComputedStyle(document.documentElement).getPropertyValue("--hour"),
@@ -525,10 +527,9 @@ function notice(message: string, persistent = false) {
   get("#notice span").textContent = message;
   get("#undo").hidden = !deleted;
   n.hidden = false;
-  motion(n, [
-    { opacity: 0, transform: "translateY(6px)" },
-    { opacity: 1, transform: "none" },
-  ]);
+  // Keep the undo hit target stationary even when a save notice is replaced.
+  n.getAnimations().forEach((animation) => animation.cancel());
+  motion(n, [{ opacity: 0 }, { opacity: 1 }], 160);
   if (!persistent)
     toastTimer = window.setTimeout(
       () => {
@@ -680,6 +681,12 @@ form.addEventListener("keydown", (event) => {
 });
 form.onsubmit = (e) => {
   e.preventDefault();
+  const invalidTime = validateTimes();
+  if (invalidTime) {
+    alertError("시간은 00:00부터 23:59까지 입력하세요.");
+    invalidTime.focus();
+    return;
+  }
   const item = { ...editing!, ...Object.fromEntries(new FormData(form)) };
   item.title = item.title.trim();
   if (!item.title) {
@@ -699,11 +706,6 @@ form.onsubmit = (e) => {
 };
 form.oninput = () => {
   get("output").textContent = "";
-};
-field("start").onchange = () => {
-  const start = minutes(field("start").value);
-  if (start >= minutes(field("end").value))
-    field("end").value = time(Math.min(1439, start + 60));
 };
 const shortcuts = [
   ["일정 추가", "N"],

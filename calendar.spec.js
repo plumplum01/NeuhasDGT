@@ -260,3 +260,57 @@ test("날짜 선택기 바깥 클릭은 초안을 보존한다", async ({ page: 
   await expect(p.locator("#editor")).toBeVisible();
   await expect(p.locator("[name=title]")).toHaveValue("초안");
 });
+test("시간 선택기에서 시작과 종료 변경, 소요 시간과 저장 확인", async ({
+  page: p,
+}) => {
+  await p.goto("/");
+  await p.click("#add");
+  await p.fill("[name=title]", "시간 변경");
+  await p.getByRole("button", { name: "시작 시간 선택" }).click();
+  await p.click('#startTimes [data-time="10:15"]');
+  await expect(p.locator("[name=start]")).toHaveValue("10:15");
+  await expect(p.locator("[name=end]")).toHaveValue("11:15");
+  await p.click("[name=end]");
+  const option = p.locator('#endTimes [data-time="11:45"]');
+  await expect(option).toContainText("1시간 30분");
+  await expect(p.locator('#endTimes [data-time="10:15"]')).toHaveCount(0);
+  await option.click();
+  await p.click("#save");
+  await expect.poll(async () => (await read(p)).at(-1).title).toBe("시간 변경");
+  await p.reload();
+  expect((await read(p)).at(-1)).toMatchObject({
+    start: "10:15",
+    end: "11:45",
+  });
+});
+test("시간 선택기 키보드, 직접 입력, Esc 취소, 자정 경계", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 360, height: 640 });
+  await p.goto("/");
+  await p.click("#add");
+  await p.fill("[name=title]", "심야 일정");
+  const start = p.locator("[name=start]"),
+    end = p.locator("[name=end]");
+  await start.click();
+  await expect(p.locator("#startTimes")).toBeVisible();
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Escape");
+  await expect(p.locator("#editor")).toBeVisible();
+  await expect(start).toHaveValue("09:00");
+  await start.focus();
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  await expect(start).toHaveValue("09:15");
+  await start.fill("2357");
+  await end.click();
+  await expect(start).toHaveValue("23:57");
+  await expect(p.locator("#endTimes [role=option]")).toHaveCount(1);
+  await p.click('#endTimes [data-time="23:59"]');
+  await end.fill("24:05");
+  await p.click("#save");
+  await expect(p.locator("output")).toContainText("23:59");
+  await end.fill("2358");
+  await p.keyboard.press("Enter");
+  await expect.poll(async () => (await read(p)).at(-1).end).toBe("23:58");
+});

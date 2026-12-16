@@ -133,13 +133,73 @@
           </div>
           <div id="pickerGrid" role="group" aria-label="날짜"></div>
         </div>
-        <label
-          ><input type="time" name="start" aria-label="시작" required />–<input
-            type="time"
-            name="end"
-            aria-label="종료"
-            required
-        /></label>
+        <div class="time-range">
+          <div class="time-field">
+            <i data-lucide="clock"></i>
+            <input
+              type="text"
+              name="start"
+              aria-label="시작"
+              role="combobox"
+              aria-autocomplete="none"
+              aria-expanded="false"
+              aria-controls="startTimes"
+              autocomplete="off"
+              inputmode="numeric"
+              placeholder="HH:MM"
+              maxlength="5"
+              required
+            />
+            <button
+              type="button"
+              tabindex="-1"
+              aria-label="시작 시간 선택"
+              popovertarget="startTimes"
+            >
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div
+              id="startTimes"
+              role="listbox"
+              aria-label="시작 시간"
+              class="time-list"
+              popover="auto"
+            ></div>
+          </div>
+          <span aria-hidden="true">–</span>
+          <div class="time-field">
+            <i data-lucide="clock"></i>
+            <input
+              type="text"
+              name="end"
+              aria-label="종료"
+              role="combobox"
+              aria-autocomplete="none"
+              aria-expanded="false"
+              aria-controls="endTimes"
+              autocomplete="off"
+              inputmode="numeric"
+              placeholder="HH:MM"
+              maxlength="5"
+              required
+            />
+            <button
+              type="button"
+              tabindex="-1"
+              aria-label="종료 시간 선택"
+              popovertarget="endTimes"
+            >
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div
+              id="endTimes"
+              role="listbox"
+              aria-label="종료 시간"
+              class="time-list"
+              popover="auto"
+            ></div>
+          </div>
+        </div>
         <label
           ><span id="swatch"></span
           ><select name="category" aria-label="캘린더"></select

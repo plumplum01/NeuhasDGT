@@ -7,7 +7,7 @@ import {
   weekday,
   weekStart,
 } from "./calendar";
-import { get, make, motion } from "./ui";
+import { get, make, motion, placePicker } from "./ui";
 
 const weekdays = "일월화수목금토";
 const minimum = dayOf("1000-01-01");
@@ -45,22 +45,7 @@ export function initDatePicker(
     get("#dateTrigger span").textContent = label;
     trigger.setAttribute("aria-label", "날짜, " + label);
   }
-  function position() {
-    if (!picker.matches(":popover-open")) return;
-    const rect = trigger.getBoundingClientRect();
-    const { offsetHeight: h, offsetWidth: w } = picker;
-    const above = rect.top - 6 - h,
-      below = rect.bottom + 6;
-    const top =
-      below + h <= innerHeight - 8
-        ? below
-        : above >= 8
-          ? above
-          : Math.min(below, innerHeight - h - 8);
-    picker.style.top = Math.max(8, top) + "px";
-    picker.style.left =
-      Math.max(8, Math.min(innerWidth - w - 8, rect.left)) + "px";
-  }
+  const position = () => placePicker(picker, trigger);
   function close() {
     picker.hidePopover();
     trigger.focus({ preventScroll: true });
