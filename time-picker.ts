@@ -1,5 +1,5 @@
-import { time } from "./calendar";
-import { check, make, motion, placePicker } from "./ui";
+import { pad, time } from "./calendar";
+import { make, motion, placePicker } from "./ui";
 
 function parseTime(value: string) {
   const match = /^(\d{1,2}):?(\d{2})$/.exec(value.trim());
@@ -33,82 +33,127 @@ export function initTimePickers(
   }
   for (const input of [start, end]) {
     const field = input.parentElement!;
-    const list = field.querySelector<HTMLElement>("[role=listbox]")!;
-    const isOpen = () => list.matches(":popover-open");
-    const position = () => {
-      if (isOpen()) {
-        list.style.setProperty(
-          "--time-width",
-          Math.max(146, field.offsetWidth) + "px",
-        );
-        placePicker(list, field);
-      }
-    };
-    let active = 0;
-    function highlight(i: number, center = false) {
-      const options = list.children;
-      options[active]?.classList.remove("active");
-      active = Math.max(0, Math.min(options.length - 1, i));
-      const option = options[active] as HTMLElement;
-      option.classList.add("active");
-      input.setAttribute("aria-activedescendant", option.id);
-      const y = option.offsetTop,
-        h = option.offsetHeight;
-      if (center) list.scrollTop = y - (list.clientHeight - h) / 2;
-      else if (y < list.scrollTop + 5) list.scrollTop = y - 5;
-      else if (y + h > list.scrollTop + list.clientHeight - 5)
-        list.scrollTop = y + h - list.clientHeight + 5;
+    const popup = field.querySelector<HTMLElement>(".time-list")!;
+    const isOpen = () => popup.matches(":popover-open");
+    const position = () => placePicker(popup, field);
+    const headings = make(popup, "div", "time-headings");
+    const columns = make(popup, "div", "time-columns");
+    const footer = make(popup, "div", "time-footer");
+    const summary = make(footer, "span");
+    summary.setAttribute("aria-live", "polite");
+    const done = make(footer, "button", "", "완료");
+    done.type = "button";
+    done.tabIndex = -1;
+    let value = 0,
+      minimum = 0,
+      original = "",
+      changed = false;
+    const maximum = input === start ? 1438 : 1439;
+    type Unit = "hours" | "minutes";
+    let unit: Unit = "hours";
+    const clamp = (n: number) => Math.max(minimum, Math.min(maximum, n));
+    const hour = () => Math.floor(value / 60);
+    function range(key: Unit) {
+      return key === "hours"
+        ? [Math.floor(minimum / 60), Math.floor(maximum / 60)]
+        : [
+            Math.max(0, minimum - hour() * 60),
+            Math.min(59, maximum - hour() * 60),
+          ];
     }
-    function choose(option: HTMLElement) {
-      input.value = option.dataset.time!;
-      if (input === start) updateEnd();
-      list.hidePopover();
-      input.dispatchEvent(new Event("input", { bubbles: true }));
+    function column(key: Unit, label: string, count: number) {
+      make(headings, "span", "", label);
+      const col = make(columns, "div", "time-column");
+      col.id = popup.id + "-" + key;
+      col.setAttribute("role", "listbox");
+      col.setAttribute("aria-label", label);
+      for (let i = 0; i < count; i++) {
+        const option = make(col, "div", "time-option", pad(i));
+        option.id = col.id + "-" + i;
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-label", i + label);
+        option.onclick = () => {
+          if (option.getAttribute("aria-disabled") !== "true") choose(key, i);
+        };
+      }
+      return col;
+    }
+    const lists = {
+      hours: column("hours", "시", 24),
+      minutes: column("minutes", "분", 60),
+    };
+    function paint(center = false) {
+      for (const key of ["hours", "minutes"] as const) {
+        const col = lists[key],
+          [lo, hi] = range(key);
+        const selected = key === "hours" ? hour() : value % 60;
+        const current = col.children[selected] as HTMLElement;
+        col.classList.toggle("active", key === unit);
+        if (key === unit)
+          input.setAttribute("aria-activedescendant", current.id);
+        Array.from(col.children).forEach((option, i) => {
+          option.setAttribute("aria-selected", String(i === selected));
+          option.setAttribute("aria-disabled", String(i < lo || i > hi));
+        });
+        if (!isOpen()) continue;
+        const y = current.offsetTop,
+          h = current.offsetHeight;
+        if (center) col.scrollTop = y - (col.clientHeight - h) / 2;
+        else if (y < col.scrollTop) col.scrollTop = y;
+        else if (y + h > col.scrollTop + col.clientHeight)
+          col.scrollTop = y + h - col.clientHeight;
+      }
+      const from = parseTime(start.value);
+      summary.textContent =
+        input === end && from !== null && value > from
+          ? duration(value - from)
+          : time(value);
+    }
+    function choose(key: Unit, n: number) {
+      unit = key;
+      const [lo, hi] = range(key);
+      const part = Math.max(lo, Math.min(hi, n));
+      value = clamp(
+        key === "hours" ? part * 60 + (value % 60) : hour() * 60 + part,
+      );
+      input.value = time(value);
+      changed = true;
+      paint(true);
+    }
+    function finish() {
+      if (!changed) choose(unit, unit === "hours" ? hour() : value % 60);
+      popup.hidePopover();
       input.focus({ preventScroll: true });
       input.select();
     }
-    function render() {
-      list.replaceChildren();
-      const from = parseTime(start.value);
-      const current = parseTime(input.value);
-      const min = input === end && from !== null ? Math.min(1439, from + 1) : 0;
-      const max = input === start ? 1438 : 1439;
-      const choices = new Set<number>();
-      for (let n = Math.ceil(min / 15) * 15; n <= max; n += 15) choices.add(n);
-      if (input === end) choices.add(1439);
-      if (current !== null && current >= min && current <= max)
-        choices.add(current);
-      active = 0;
-      for (const n of [...choices].sort((a, b) => a - b)) {
-        const value = time(n);
-        const option = make(list, "div", "time-option", value);
-        option.id = list.id + "-" + n;
-        option.dataset.time = value;
-        option.setAttribute("role", "option");
-        option.setAttribute("aria-selected", String(n === current));
-        if (input === end && from !== null && n > from)
-          make(option, "small", "", duration(n - from));
-        if (n === current) {
-          active = list.childElementCount - 1;
-          if (input === start) option.append(check());
-        }
-        option.onclick = () => choose(option);
-      }
-    }
-    list.onmousedown = (e) => e.preventDefault();
-    list.addEventListener("beforetoggle", (event) => {
+    done.onclick = finish;
+    popup.onmousedown = (e) => e.preventDefault();
+    popup.addEventListener("beforetoggle", (event) => {
       const opening = (event as ToggleEvent).newState === "open";
       input.setAttribute("aria-expanded", String(opening));
-      if (opening) render();
-      else input.removeAttribute("aria-activedescendant");
+      if (opening) {
+        original = input.value;
+        changed = false;
+        unit = "hours";
+        const from = parseTime(start.value);
+        minimum = input === end && from !== null ? Math.min(1439, from + 1) : 0;
+        value = clamp(parseTime(original) ?? minimum);
+        paint();
+      } else {
+        input.removeAttribute("aria-activedescendant");
+        if (changed) {
+          if (input === start) updateEnd();
+          input.form?.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
     });
-    list.addEventListener("toggle", () => {
+    popup.addEventListener("toggle", () => {
       if (!isOpen()) return;
       input.focus({ preventScroll: true });
       position();
-      highlight(active, true);
+      paint(true);
       motion(
-        list,
+        popup,
         [
           { opacity: 0, transform: "scale(.98)" },
           { opacity: 1, transform: "none" },
@@ -117,44 +162,53 @@ export function initTimePickers(
       );
     });
     input.onclick = () => {
-      if (!isOpen()) list.showPopover();
+      if (!isOpen()) popup.showPopover();
       input.select();
     };
     input.oninput = () => {
-      if (isOpen()) list.hidePopover();
+      if (isOpen()) {
+        changed = false;
+        popup.hidePopover();
+      }
     };
     input.onchange = () => {
       if (normalize(input) && input === start) updateEnd();
     };
     input.onkeydown = (e) => {
       if (e.isComposing) return;
-      const arrow = e.key === "ArrowUp" || e.key === "ArrowDown";
-      if (!isOpen() && !arrow) {
+      const step = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+      if (!isOpen() && !step) {
         if (e.key === "Enter" && input === start && normalize(start))
           updateEnd();
         return;
       }
       if (e.key === "Tab") {
-        list.hidePopover();
+        popup.hidePopover();
         return;
       }
-      if (!arrow && e.key !== "Escape" && e.key !== "Enter") return;
+      if (
+        !step &&
+        !["Escape", "Enter", "ArrowLeft", "ArrowRight"].includes(e.key)
+      )
+        return;
       e.preventDefault();
       e.stopPropagation();
       if (e.key === "Escape") {
-        list.hidePopover();
-        return;
+        input.value = original;
+        changed = false;
+        popup.hidePopover();
+      } else if (e.key === "Enter") finish();
+      else if (step) {
+        if (!isOpen()) popup.showPopover();
+        choose(unit, (unit === "hours" ? hour() : value % 60) + step);
+      } else {
+        unit = e.key === "ArrowLeft" ? "hours" : "minutes";
+        paint();
       }
-      if (e.key === "Enter") {
-        choose(list.children[active] as HTMLElement);
-        return;
-      }
-      if (!isOpen()) list.showPopover();
-      highlight(active + (e.key === "ArrowUp" ? -1 : 1));
     };
     window.addEventListener("resize", position);
     editor.addEventListener("scroll", position);
-    editor.addEventListener("close", () => list.hidePopover());
+    editor.addEventListener("close", () => popup.hidePopover());
   }
   return () => [start, end].find((input) => !normalize(input));
 }

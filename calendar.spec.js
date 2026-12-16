@@ -267,14 +267,21 @@ test("시간 선택기에서 시작과 종료 변경, 소요 시간과 저장 �
   await p.click("#add");
   await p.fill("[name=title]", "시간 변경");
   await p.getByRole("button", { name: "시작 시간 선택" }).click();
-  await p.click('#startTimes [data-time="10:15"]');
+  await p.click("#startTimes-minutes-15");
+  await expect(p.locator("[name=start]")).toHaveValue("09:15");
+  await p.click("#startTimes-hours-10");
+  await p.click("#startTimes .time-footer button");
   await expect(p.locator("[name=start]")).toHaveValue("10:15");
   await expect(p.locator("[name=end]")).toHaveValue("11:15");
   await p.click("[name=end]");
-  const option = p.locator('#endTimes [data-time="11:45"]');
-  await expect(option).toContainText("1시간 30분");
-  await expect(p.locator('#endTimes [data-time="10:15"]')).toHaveCount(0);
-  await option.click();
+  await p.click("#endTimes-minutes-45");
+  await expect(p.locator("#endTimes .time-footer")).toContainText("1시간 30분");
+  await expect(p.locator("#endTimes-hours-9")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await p.click("#endTimes .time-footer button");
+  await expect(p.locator("[name=end]")).toHaveValue("11:45");
   await p.click("#save");
   await expect.poll(async () => (await read(p)).at(-1).title).toBe("시간 변경");
   await p.reload();
@@ -300,17 +307,52 @@ test("시간 선택기 키보드, 직접 입력, Esc 취소, 자정 경계", asy
   await expect(start).toHaveValue("09:00");
   await start.focus();
   await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("ArrowDown");
   await p.keyboard.press("Enter");
-  await expect(start).toHaveValue("09:15");
+  await expect(start).toHaveValue("10:01");
   await start.fill("2357");
   await end.click();
   await expect(start).toHaveValue("23:57");
-  await expect(p.locator("#endTimes [role=option]")).toHaveCount(1);
-  await p.click('#endTimes [data-time="23:59"]');
+  await expect(p.locator("#endTimes-minutes-57")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(p.locator("#endTimes-minutes-58")).toHaveAttribute(
+    "aria-disabled",
+    "false",
+  );
+  await p.click("#endTimes-minutes-59");
+  await p.click("#endTimes .time-footer button");
   await end.fill("24:05");
   await p.click("#save");
   await expect(p.locator("output")).toContainText("23:59");
   await end.fill("2358");
   await p.keyboard.press("Enter");
   await expect.poll(async () => (await read(p)).at(-1).end).toBe("23:58");
+});
+
+test("시와 분 독립 변경, 같은 시각 제한, 원래 값 복구", async ({ page: p }) => {
+  await p.goto("/");
+  await p.click("#add");
+  const end = p.locator("[name=end]");
+  await p.fill("[name=start]", "09:24");
+  await end.fill("11:37");
+  await end.click();
+  await expect(p.locator("#endTimes-hours [role=option]")).toHaveCount(24);
+  await expect(p.locator("#endTimes-minutes [role=option]")).toHaveCount(60);
+  await p.click("#endTimes-hours-9");
+  await expect(end).toHaveValue("09:37");
+  await expect(p.locator("#endTimes-minutes-24")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await p.locator("#endTimes-minutes-24").dispatchEvent("click");
+  await expect(end).toHaveValue("09:37");
+  await p.click("#endTimes-minutes-25");
+  await expect(end).toHaveValue("09:25");
+  await expect(p.locator("#endTimes .time-footer span")).toHaveText("1분");
+  await p.keyboard.press("Escape");
+  await expect(end).toHaveValue("11:37");
+  await expect(p.locator("#editor")).toBeVisible();
 });
