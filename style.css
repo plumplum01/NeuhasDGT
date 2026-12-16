@@ -850,17 +850,14 @@ form input::-webkit-calendar-picker-indicator {
   opacity: 0.48;
   cursor: pointer;
 }
-form label:has([name="date"]),
 form label:has([name="start"]) {
   padding: 0;
 }
-form input[type="time"],
-form input[type="date"] {
+form input[type="time"] {
   background: var(--rail);
   padding: 8px 10px;
 }
-form input[type="time"]:focus,
-form input[type="date"]:focus {
+form input[type="time"]:focus {
   box-shadow: 0 0 0 1px var(--accent);
 }
 .slot-focus,
@@ -1043,4 +1040,132 @@ form input[type="date"]:focus {
   .bundle:hover {
     transform: none;
   }
+}
+
+/* Date field and calendar popover */
+#dateTrigger {
+  width: 100%;
+  height: 36px;
+  justify-content: flex-start;
+  background: var(--rail);
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 510;
+  margin-bottom: 2px;
+}
+#dateTrigger svg {
+  color: var(--muted);
+  width: 16px;
+  height: 16px;
+}
+#dateTrigger svg:last-child {
+  margin-left: auto;
+  transition: transform var(--fast);
+}
+#dateTrigger:hover {
+  background: #efefeb;
+}
+#dateTrigger[aria-expanded="true"] {
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px #ed532d65;
+}
+#dateTrigger[aria-expanded="true"] svg {
+  color: var(--accent);
+}
+#dateTrigger[aria-expanded="true"] svg:last-child,
+#datePicker:has(.months) #pickerMonth svg {
+  transform: rotate(180deg);
+}
+#datePicker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  width: min(318px, calc(100vw - 32px));
+  max-height: calc(100dvh - 16px);
+  padding: var(--s3);
+  border-radius: var(--lg);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift);
+  font-size: 13px;
+  letter-spacing: -0.025em;
+}
+.picker-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: var(--s2);
+}
+.picker-nav button {
+  padding: 0 6px;
+  height: 30px;
+}
+#pickerMonth {
+  font-weight: 640;
+  font-size: 14px;
+  gap: 5px;
+}
+#pickerMonth svg {
+  width: 14px;
+  color: var(--muted);
+  transition: transform var(--fast);
+}
+#pickerToday {
+  margin: 0 6px 0 auto;
+  background: var(--rail);
+  padding: 0 9px;
+  height: 26px;
+  font-size: 12px;
+}
+#pickerToday:hover {
+  background: var(--hover);
+}
+#pickerGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  place-items: center;
+  row-gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+#pickerGrid > span {
+  font-size: 11px;
+  line-height: 26px;
+  color: var(--muted);
+}
+#pickerGrid button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-weight: 490;
+  padding: 0;
+}
+#pickerGrid .outside {
+  color: #a5a59e;
+}
+#pickerGrid [aria-current] {
+  color: var(--accent);
+  background: var(--wash);
+  font-weight: 650;
+}
+#pickerGrid [aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+  font-weight: 590;
+}
+#pickerGrid [aria-pressed="true"][aria-current] {
+  background: var(--accent);
+}
+#pickerGrid button:focus-visible {
+  outline-offset: 1px;
+}
+#pickerGrid.months {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px 0;
+}
+#pickerGrid.months button {
+  width: 100%;
+  height: 42px;
+  border-radius: var(--r);
 }

@@ -190,3 +190,73 @@ test("empty local calendar, keyboard-only creation and undo", async ({
   await p.keyboard.press("Control+z");
   await expect(p.locator(".card")).toHaveCount(1);
 });
+
+test("날짜 선택기 연도와 월 이동, 날짜 저장과 재조회", async ({ page: p }) => {
+  await p.goto("/");
+  await p.click("#add");
+  await p.fill("[name=title]", "날짜 선택기 확인");
+  await p.click("#dateTrigger");
+  const picker = p.locator("#datePicker");
+  await expect(picker).toBeVisible();
+  const chosen = picker.locator("[aria-pressed=true]");
+  const year = Number((await chosen.getAttribute("aria-label")).slice(0, 4));
+  await p.click("#pickerMonth");
+  await picker.getByRole("button", { name: "12월", exact: true }).click();
+  await p.click("#pickerNext");
+  await picker
+    .getByRole("button", { name: new RegExp("^" + (year + 1) + "년 1월 1일 ") })
+    .click();
+  await expect(picker).toBeHidden();
+  await expect(p.locator("#dateTrigger")).toContainText(
+    year + 1 + "년 1월 1일",
+  );
+  await p.click("#save");
+  await expect
+    .poll(async () => (await read(p)).at(-1).date)
+    .toBe(year + 1 + "-01-01");
+  await p.reload();
+  await p.keyboard.press("/");
+  await p.fill("#query", "날짜 선택기 확인");
+  await p.locator("#results button").click();
+  await expect(p.locator("#dateTrigger")).toContainText(
+    year + 1 + "년 1월 1일",
+  );
+});
+test("날짜 선택기 키보드, 취소, 오늘과 작은 화면", async ({ page: p }) => {
+  await p.setViewportSize({ width: 390, height: 660 });
+  await p.goto("/");
+  await p.click("#add");
+  const trigger = p.locator("#dateTrigger");
+  const picker = p.locator("#datePicker");
+  const initial = await trigger.textContent();
+  await trigger.focus();
+  await p.keyboard.press("Enter");
+  await expect(picker.locator("[aria-pressed=true]")).toBeFocused();
+  await p.keyboard.press("PageDown");
+  await p.keyboard.press("Escape");
+  await expect(picker).toBeHidden();
+  await expect(p.locator("#editor")).toBeVisible();
+  await expect(trigger).toHaveText(initial);
+  await trigger.click();
+  await expect(picker.locator("[aria-pressed=true]")).toBeFocused();
+  const rect = await picker.boundingBox();
+  expect(rect.y + rect.height).toBeLessThanOrEqual(660);
+  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("Enter");
+  await expect(trigger).not.toHaveText(initial);
+  await trigger.click();
+  await p.click("#pickerToday");
+  await expect(trigger).toHaveText(initial);
+  await expect(picker).toBeHidden();
+});
+test("날짜 선택기 바깥 클릭은 초안을 보존한다", async ({ page: p }) => {
+  await p.goto("/");
+  await p.click("#add");
+  await p.fill("[name=title]", "초안");
+  await p.click("#dateTrigger");
+  await expect(p.locator("#datePicker")).toBeVisible();
+  await p.mouse.click(8, 8);
+  await expect(p.locator("#datePicker")).toBeHidden();
+  await expect(p.locator("#editor")).toBeVisible();
+  await expect(p.locator("[name=title]")).toHaveValue("초안");
+});

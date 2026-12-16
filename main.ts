@@ -1,3 +1,4 @@
+import { initDatePicker } from "./date-picker";
 import { beginDrag } from "./drag";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-sans-kr";
@@ -42,6 +43,7 @@ const editor = get<HTMLDialogElement>("#editor"),
   form = get<HTMLFormElement>("form"),
   query = get<HTMLInputElement>("#query");
 const field = (name: string) => get<HTMLInputElement>("[name=" + name + "]");
+const syncDatePicker = initDatePicker(editor, field("date"));
 const hour = parseFloat(
   getComputedStyle(document.documentElement).getPropertyValue("--hour"),
 );
@@ -482,6 +484,7 @@ function edit(item: Appointment, rect?: DOMRect) {
   get("#remove").hidden = !item.id;
   get("output").textContent = "";
   swatch();
+  syncDatePicker();
   editor.showModal();
   place(editor, rect);
   field("title").focus();
@@ -768,8 +771,13 @@ get("#panel button").onclick = () => panel.close();
 get("#search").onclick = () => showPanel("search");
 get("#help").onclick = () => showPanel("help");
 for (const dialog of [editor, panel]) {
+  // The browser hides an open popover before the backdrop click reaches us.
+  let dismissPopover = false;
+  dialog.onpointerdown = () => {
+    dismissPopover = !!dialog.querySelector(":popover-open");
+  };
   dialog.onclick = (e) => {
-    if (e.target !== dialog || busy) return;
+    if (e.target !== dialog || busy || dismissPopover) return;
     const r = dialog.getBoundingClientRect();
     if (
       e.clientX < r.left ||
