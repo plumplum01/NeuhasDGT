@@ -1,25 +1,36 @@
 <!doctype html>
 <html lang="ko">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Orbit · 캘린더</title>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Orbit · 캘린더</title>
+  </head>
   <body>
     <aside>
-      <strong
-        ><svg width="36" height="36" viewBox="0 0 40 40">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true">
+          <circle cx="20" cy="20" r="14" fill="#ff663e" />
           <path
-            fill="#7959ef"
-            d="M16 5Q20 -3 24 5L28 11 36 13Q43 15 37 22L32 27 33 35Q33 41 25 37L20 34 12 38Q5 41 7 32L8 27 2 21Q-3 14 6 13L13 11Z"
+            d="M9 17C-14 36 28 29 38 15Q41 9 32 11"
+            fill="none"
+            stroke="#292824"
+            stroke-width="2.2"
+            stroke-linecap="round"
           />
           <path
-            d="M16 18v3m8 -3v3"
-            stroke="white"
-            stroke-width="3"
+            d="M15 15v3m6 -4v3"
+            stroke="#292824"
+            stroke-width="2.6"
             stroke-linecap="round"
           /></svg
-        >Orbit</strong
-      >
+        >Orbit<button
+          id="collapse"
+          aria-label="사이드바 닫기"
+          title="사이드바 닫기"
+        >
+          <i data-lucide="panel-left"></i>
+        </button>
+      </div>
       <section>
         <b id="month"></b
         ><button id="back" aria-label="이전 달">
@@ -32,57 +43,54 @@
       <hr />
       <h4>내 캘린더</h4>
       <div id="filters"></div>
-      <svg class="scene" viewBox="0 0 260 180" aria-hidden="true">
-        <defs>
-          <path id="star" d="M0 -8Q1 -1 7 0Q1 1 0 8Q-1 1 -7 0Q-1 -1 0 -8" />
-        </defs>
-        <g fill="#ae98fa">
-          <use href="#star" x="42" y="79" />
-          <use href="#star" x="202" y="40" />
-          <use href="#star" x="84" y="32" />
-          <circle cx="64" cy="59" r="2" />
-          <circle cx="223" cy="87" r="2" />
-        </g>
-        <path fill="#ffdb84" d="M151 33A43 43 0 1 0 185 94Q131 103 151 33" />
-        <path
-          d="M114 76q4 5 8 0m9 0q4 5 8 0"
-          stroke="#79563a"
-          stroke-width="2"
-          fill="none"
-        />
-        <path fill="#eee9ff" d="M0 105Q55 87 122 138Q210 85 260 100V180H0" />
-        <path fill="#ded6ff" d="M0 120Q42 110 146 156Q230 111 260 118V180H0" />
-        <path fill="#c9bcff" d="M0 175Q119 132 260 156V180H0" />
-      </svg>
+      <div class="footer">
+        <img alt="" src="./companion.svg" /><button id="help">
+          <i data-lucide="keyboard"></i>키보드 단축키<kbd>?</kbd>
+        </button>
+      </div>
     </aside>
     <main>
       <header>
-        <button id="menu" aria-label="사이드바">
+        <button id="menu" aria-label="사이드바 열기">
           <i data-lucide="panel-left"></i>
         </button>
-        <h2 id="heading"></h2>
-        <button class="border" id="today">오늘</button
-        ><button id="prev" aria-label="이전 기간">
+        <h1 id="heading"></h1>
+        <button id="today" title="오늘 (T)">오늘</button>
+        <button id="prev" aria-label="이전 기간">
           <i data-lucide="chevron-left"></i></button
         ><button id="next" aria-label="다음 기간">
           <i data-lucide="chevron-right"></i>
         </button>
-        <select id="view" aria-label="보기">
-          <option value="7">주간</option>
-          <option value="3">3일</option>
-          <option value="1">일간</option>
-        </select>
-        <button class="primary" id="add">
-          <i data-lucide="plus"></i>일정 추가
+        <button id="search" aria-label="일정 검색" title="일정 검색 (/)">
+          <i data-lucide="search"></i>
+        </button>
+        <div id="view" role="group" aria-label="보기">
+          <button value="1">일</button><button value="3">3일</button
+          ><button value="7">주</button>
+        </div>
+        <button
+          id="add"
+          class="primary"
+          title="일정 추가 (N)"
+          aria-label="일정 추가"
+        >
+          <i data-lucide="plus"></i><span>일정 추가</span>
         </button>
       </header>
-      <div id="grid"><div id="timeline"></div></div>
+      <div
+        id="grid"
+        tabindex="0"
+        aria-label="일정표, 방향키로 날짜와 시간 선택 후 Enter로 일정 추가"
+      >
+        <div id="timeline"><div id="axis"></div></div>
+      </div>
+      <button id="empty" hidden></button>
     </main>
-    <dialog>
+    <dialog id="editor" aria-label="일정 편집">
       <form>
         <section>
-          <h3></h3>
-          <button type="button" id="close" aria-label="닫기">
+          <b id="mode"></b
+          ><button type="button" id="close" aria-label="닫기">
             <i data-lucide="x"></i>
           </button>
         </section>
@@ -94,31 +102,61 @@
           aria-label="일정 제목"
           autofocus
         />
-        <select name="category" aria-label="캘린더"></select
-        ><input
-          type="date"
-          name="date"
-          required
-          min="1000-01-01"
-          max="9999-12-31"
-          aria-label="날짜"
-        />
-        <section>
-          <input name="start" type="time" required aria-label="시작" />–<input
-            name="end"
-            type="time"
+        <label
+          ><input
+            name="date"
+            type="date"
+            min="1000-01-01"
+            max="9999-12-31"
             required
+            aria-label="날짜"
+        /></label>
+        <label
+          ><input type="time" name="start" aria-label="시작" required />–<input
+            type="time"
+            name="end"
             aria-label="종료"
-          />
-        </section>
-        <textarea name="memo" placeholder="메모" aria-label="메모"></textarea
-        ><output></output>
+            required
+        /></label>
+        <label
+          ><span id="swatch"></span
+          ><select name="category" aria-label="캘린더"></select
+        ></label>
+        <label
+          ><i data-lucide="align-left"></i
+          ><textarea
+            name="memo"
+            aria-label="메모"
+            placeholder="메모 추가"
+          ></textarea>
+        </label>
+        <output role="alert"></output>
         <section>
-          <button type="button" id="remove">삭제</button
-          ><button class="primary">저장</button>
+          <button type="button" id="remove" aria-label="삭제" title="삭제">
+            <i data-lucide="trash-2"></i></button
+          ><button id="cancel" type="button">취소</button
+          ><button class="primary" id="save">
+            저장 <i data-lucide="corner-down-left"></i>
+          </button>
         </section>
       </form>
     </dialog>
-    <script type="module" src="/main.js"></script>
+    <dialog id="panel" aria-labelledby="panelTitle">
+      <section>
+        <b id="panelTitle"></b
+        ><button aria-label="닫기"><i data-lucide="x"></i></button>
+      </section>
+      <input
+        id="query"
+        type="text"
+        placeholder="제목 또는 메모 검색"
+        aria-label="검색어"
+      />
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status" hidden>
+      <span></span><button id="undo">실행 취소</button>
+    </div>
+    <script type="module" src="/main.ts"></script>
   </body>
 </html>
