@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="./mark.svg" />
+    <title>하또와 오늘의 운세 · 뉴하스 타임즈</title>
+  </head>
+  <body>
+    <!-- 인쇄물처럼 살짝 번진 외곽선 -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="rough">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" />
+        <feDisplacementMap in="SourceGraphic" scale="2" />
+      </filter>
+    </svg>
+    <div id="reader"></div>
+    <main id="team" hidden>
+      <div class="heading">
+        <button class="small" data-action="result">
+          <i data-lucide="chevron-left"></i>내 운세
+        </button>
+        <button class="small" data-action="ranking">
+          <i data-lucide="chart-no-axes-column"></i>전체 순위
+        </button>
+        <button class="small" data-action="archive">
+          <i data-lucide="archive"></i>아카이브
+        </button>
+      </div>
+      <section class="feature" aria-labelledby="friends-title">
+        <div class="friends-intro">
+          <div class="art">
+            <button
+              id="editor"
+              class="hatto"
+              title="하또를 누르거나 쓰다듬어 보세요"
+              aria-label="하또와 대화하기"
+            ></button>
+          </div>
+          <div class="friends-heading">
+            <div class="date">
+              <button data-action="prev" aria-label="전날">
+                <i data-lucide="chevron-left"></i>
+              </button>
+              <button data-action="pick" aria-label="날짜 선택">
+                <time></time>
+              </button>
+              <button id="next" data-action="next" aria-label="다음 날">
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+            <h1 id="friends-title"></h1>
+            <div id="speech" role="status" hidden></div>
+          </div>
+        </div>
+        <div id="members"></div>
+      </section>
+      <div class="columns">
+        <div>
+          <section>
+            <div class="heading">
+              <h2>익명 메모</h2>
+              <button class="small" data-action="write">
+                <i data-lucide="pencil-line"></i>메모 쓰기
+              </button>
+            </div>
+            <div id="notes"></div>
+          </section>
+          <section id="press"></section>
+        </div>
+        <div>
+          <section>
+            <div class="heading">
+              <h2>공동 일정</h2>
+              <a class="calendar-link small" href="../"
+                >캘린더<i data-lucide="arrow-up-right"></i
+              ></a>
+            </div>
+            <div id="events"></div>
+            <button class="small wide" data-action="lend">
+              <i data-lucide="gift"></i>운세 공유
+            </button>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <span>뉴하스 타임즈 · <span id="edition"></span></span
+        ><button data-action="info">
+          예시 운세 <i data-lucide="info"></i>
+        </button>
+      </footer>
+    </main>
+    <dialog aria-labelledby="dialog-title"><div class="panel"></div></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

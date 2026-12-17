@@ -1,0 +1,43 @@
+<svg viewBox="0 0 540 484" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- The reference silhouette, in its original 350 x 330 coordinate space. -->
+  <ellipse cx="270" cy="455" rx="169" ry="16" fill="#efeff0"/>
+  <g class="editor">
+    <path fill="#f2471f" d="M172 402H238V443L226 455H154L144 445V428ZM368 402H302V443L314 455H386L396 445V428Z"/>
+    <path fill="#d93a15" d="M178 405V288L227 259H314L366 288V405Z"/>
+    <g class="head" fill="#f2471f">
+      <g transform="translate(99 15) scale(.97)">
+        <path class="left-ear" d="M114 155 33 89V43L63 13H109L167 99V149L131 171Z"/>
+        <path class="right-ear" d="M239 155 320 89V43L290 13H244L186 99V149L222 171Z"/>
+        <path d="M47 210 135 138H218L306 210V269L276 299H77L47 269Z"/>
+        <g class="features" fill="#0e0e11">
+          <g class="eyes"><path d="M134 209H145V242H134Z"/><path class="eye-r" d="M203 209H214V242H203Z"/></g>
+          <path class="shut" stroke="currentColor" stroke-width="9" fill="none" d="M122 232L139 219 156 232M192 232L209 219 226 232"/>
+          <path class="wink" stroke="currentColor" stroke-width="9" fill="none" d="M220 212L196 225 220 237"/>
+          <path class="nose" d="M170 239H178V251L191 264L185 270L174 259L163 270L157 264L170 251Z"/>
+          <g class="glasses" stroke="#111" stroke-width="5" fill="none">
+            <path d="M110 217H168V240L156 251H122L110 240ZM180 217H238V240L226 251H192L180 240ZM168 224H180"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <path class="paws" fill="#f2471f" d="M126 287L142 271H176L191 287V315L176 330H142L126 315ZM349 287L364 271H398L414 287V315L398 330H364L349 315Z"/>
+    <g class="paper">
+      <rect x="146" y="286" width="248" height="143" rx="12" fill="#fff" stroke="#1a191b" stroke-width="4.5" />
+      <path d="M149 419L239 346H301L391 419Q391 426 381 426H159Q149 426 149 419" fill="#f4f4f5"/>
+      <path d="M149 421L242 346M391 421L298 346" stroke="#232225" stroke-width="3.5"/>
+      <path d="M148 310L261 386Q270 392 279 386L392 310V297L148 299Z" fill="#e4e4e7"/>
+      <path d="M147 298L260 374Q270 380 280 374L393 298" fill="white" stroke="#1a191b" stroke-width="4" stroke-linejoin="round"/>
+      <path class="seal-heart" fill="#f2471f" d="M270 391L240 361V346L249 337H262L270 345L278 337H291L300 346V361Z"/>
+      <path d="M116 330L139 316H162L179 332V369L163 385H130L115 369ZM424 330L401 316H378L361 332V369L377 385H410L425 369Z" fill="#f2471f"/>
+    </g>
+  </g>
+  <g class="marks" fill="none" stroke="#202023" stroke-width="5" stroke-linecap="round">
+    <path d="M114 180l-24-6M123 158l-15-17M117 200l-16 6"/>
+  </g>
+  <g class="sparkles" fill="#f2471f">
+    <path d="M442 144Q446 174 470 177Q446 180 442 210Q438 180 414 177Q438 174 442 144"/>
+    <path d="M476 125Q478 140 490 142Q478 144 476 159Q474 144 462 142Q474 140 476 125"/>
+    <path d="M71 263Q74 284 92 286Q74 288 71 309Q68 288 50 286Q68 284 71 263"/>
+  </g>
+  <path class="heart" fill="#f2471f" d="M427 180L407 160V147L417 139H428L435 146L442 139H453L463 147V160L435 188Z"/>
+</svg>

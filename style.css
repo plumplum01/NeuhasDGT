@@ -169,8 +169,28 @@ textarea {
   border-radius: 9px;
   padding: 8px 14px;
 }
-#view {
+.fortune-link {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+  text-decoration: none;
+  color: var(--purple);
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 9px;
+}
+.fortune-link:hover {
+  background: #f3efff;
+}
+@media (max-width: 640px) {
+  .fortune-link {
+    font-size: 0;
+    gap: 0;
+  }
+}
+#view {
   margin-right: 8px;
 }
 .primary {
