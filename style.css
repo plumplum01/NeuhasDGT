@@ -1,11 +1,10 @@
 :root {
-  --ink: #292925;
-  --muted: #74746e;
-  --line: #ececea;
-  --paper: #fff;
-  --rail: #f8f8f5;
-  --accent: #ed532d;
-  --wash: #fffbf6;
+  --schedule-muted: #625f5a;
+  --line: #dad8d4;
+
+  --rail: var(--paper);
+  --accent: var(--red);
+  --wash: #f7f8e5;
   --hover: #19190c0c;
   --s1: 4px;
   --s2: 8px;
@@ -13,9 +12,9 @@
   --s4: 16px;
   --s5: 20px;
   --s6: 24px;
-  --r: 8px;
-  --sm: 5px;
-  --lg: 16px;
+  --r: 0px;
+  --sm: 0px;
+  --lg: 0px;
   --lift: 0 12px 42px #2620161a, 0 2px 8px #2920180d, 0 0 0 1px #29201812;
   --ease: cubic-bezier(0.2, 0.75, 0.24, 1);
   --fast: 140ms var(--ease);
@@ -24,7 +23,7 @@
   --axis: 68px;
   --nav: 68px;
   font:
-    14px/1.45 "Inter Variable",
+    14px/1.45 "Inter Tight Variable",
     "Noto Sans KR Variable",
     sans-serif;
   color: var(--ink);
@@ -145,14 +144,14 @@ label,
 .brand {
   font-size: 23px;
   letter-spacing: -1.2px;
-  font-weight: 720;
+  font-weight: 900;
   gap: 7px;
   height: var(--nav);
   margin: 0 -4px 23px;
 }
 .brand button,
 #menu {
-  color: var(--muted);
+  color: var(--schedule-muted);
   margin-left: auto;
 }
 .brand button svg,
@@ -185,7 +184,7 @@ aside section button {
 #mini span {
   font-size: 11px;
   font-weight: 510;
-  color: var(--muted);
+  color: var(--schedule-muted);
   line-height: 29px;
 }
 #mini button {
@@ -235,7 +234,7 @@ hr {
 }
 h4 {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--schedule-muted);
   font-weight: 580;
   margin: 0 4px 10px;
 }
@@ -281,15 +280,18 @@ input:focus-visible + .box {
   margin-top: auto;
   padding-top: 22px;
 }
-.footer img {
-  width: 85%;
-  max-width: 190px;
-  display: block;
-  margin: 0 auto 12px;
+.brand a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 900;
 }
 #help {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--schedule-muted);
   width: 100%;
   padding: 0 4px;
 }
@@ -349,20 +351,20 @@ header button {
 #view {
   display: flex;
   gap: 2px;
-  border-radius: 10px;
-  background: #f2f2ef;
+  border-radius: 0;
+  background: var(--muted);
   padding: 3px;
   margin-right: var(--s3);
 }
 #view button {
   height: 28px;
   width: 43px;
-  color: var(--muted);
-  border-radius: 7px;
+  color: var(--ink);
+  border-radius: 0;
 }
 #view [aria-pressed="true"] {
-  background: var(--paper);
-  box-shadow: 0 1px 4px #2424211f;
+  background: var(--lime);
+  box-shadow: none;
   color: var(--ink);
   font-weight: 600;
 }
@@ -438,7 +440,7 @@ header button {
   border-radius: 0;
   gap: 7px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--schedule-muted);
 }
 .head b {
   font-size: 22px;
@@ -618,7 +620,7 @@ header button {
   translate: -50%;
   background: var(--paper);
   box-shadow: 0 0 0 1px var(--line);
-  color: var(--muted);
+  color: var(--schedule-muted);
   font-size: 13px;
   padding: 0 15px;
   height: 38px;
@@ -639,7 +641,7 @@ dialog::backdrop {
 }
 dialog section {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--schedule-muted);
 }
 dialog section button {
   height: 28px;
@@ -751,7 +753,7 @@ output {
 #results small {
   margin-left: auto;
   white-space: nowrap;
-  color: var(--muted);
+  color: var(--schedule-muted);
 }
 #notice {
   position: fixed;
@@ -872,7 +874,7 @@ output {
 .hint {
   display: flex;
   background: #24231909;
-  color: var(--muted);
+  color: var(--schedule-muted);
 }
 #grid.dragging .hint {
   display: none;
@@ -1042,7 +1044,7 @@ output {
   margin-bottom: 2px;
 }
 #dateTrigger svg {
-  color: var(--muted);
+  color: var(--schedule-muted);
   width: 16px;
   height: 16px;
 }
@@ -1097,7 +1099,7 @@ output {
 }
 #pickerMonth svg {
   width: 14px;
-  color: var(--muted);
+  color: var(--schedule-muted);
   transition: transform var(--fast);
 }
 #pickerToday {
@@ -1120,7 +1122,7 @@ output {
 #pickerGrid > span {
   font-size: 11px;
   line-height: 26px;
-  color: var(--muted);
+  color: var(--schedule-muted);
 }
 #pickerGrid button {
   width: 32px;
@@ -1167,7 +1169,7 @@ output {
   font-size: 13px;
 }
 .time-range > span {
-  color: var(--muted);
+  color: var(--schedule-muted);
 }
 .time-field {
   position: relative;
@@ -1191,7 +1193,7 @@ output {
 .time-field svg {
   width: 16px;
   height: 16px;
-  color: var(--muted);
+  color: var(--schedule-muted);
 }
 .time-field input,
 .time-field input:focus,
@@ -1237,7 +1239,7 @@ output {
   text-align: center;
 }
 .time-headings {
-  color: var(--muted);
+  color: var(--schedule-muted);
   font-size: 12px;
   line-height: 26px;
   font-weight: 550;
@@ -1291,7 +1293,7 @@ output {
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid var(--line);
-  color: var(--muted);
+  color: var(--schedule-muted);
   font-size: 12px;
 }
 .time-footer button {

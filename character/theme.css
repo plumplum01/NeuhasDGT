@@ -1,0 +1,31 @@
+/* 포스터 테마: 종이 바탕, 굵은 검정 활자, 어긋나게 붙인 색종이, 마커 손글씨 */
+:root {
+  --paper: #f1f0ee;
+  --ink: #111;
+  --lime: #c9e043;
+  --tan: #c9976a;
+  --magenta: #d65bbb;
+  --green: #1fae66;
+  --pink: #f7909a;
+  --blue: #5592da;
+  --orange: #f9a02f;
+  --red: #f2471f;
+  --background: var(--paper);
+  --card: var(--paper);
+  --foreground: var(--ink);
+  --primary: var(--ink);
+  --muted: #e4e2de;
+  --muted-foreground: #4c4a47;
+  --border: var(--ink);
+  --ring: #1d4ed8;
+  --poster: "Inter Tight Variable", "Noto Sans KR Variable", sans-serif;
+  --marker: "Nanum Pen Script", cursive;
+  /* 가위로 자른 듯 조금씩 비뚤어진 네 변 */
+  --cut-a: polygon(0.4% 1.2%, 48% 0, 99.2% 0.8%, 100% 52%, 99.4% 99%, 52% 100%, 0.8% 98.8%, 0 47%);
+  --cut-b: polygon(0 0.4%, 53% 1.1%, 100% 0, 99.1% 49%, 100% 98.6%, 46% 99.2%, 0.3% 100%, 1% 55%);
+}
+body {
+  font-family: var(--poster);
+  background: var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .18 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

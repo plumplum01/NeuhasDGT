@@ -22,8 +22,17 @@ export const minutes = (s: string) =>
 // Day indices describe local calendar dates. UTC arithmetic avoids DST jumps.
 const DAY = 86400000;
 export const dayOf = (iso: string) => Date.parse(iso + "T00:00:00Z") / DAY;
-export const dateKey = (day: number) =>
-  new Date(day * DAY).toISOString().slice(0, 10);
+// The character view passes a local Date, the calendar passes a day index.
+export function dateKey(day: number | Date): string {
+  return day instanceof Date
+    ? [day.getFullYear(), pad(day.getMonth() + 1), pad(day.getDate())].join("-")
+    : new Date(day * DAY).toISOString().slice(0, 10);
+}
+export function shift(date: Date, days: number) {
+  const result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result;
+}
 export function today() {
   const d = new Date();
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY;

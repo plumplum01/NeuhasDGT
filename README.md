@@ -1,8 +1,22 @@
-# NeuhasDGT · Orbit
+# 뉴하스 타임즈 · 운세 캘린더
 
-친구들과 운세와 하루를 기록할 서비스의 첫 화면입니다. 지금은 한 브라우저에서 개인 일정을 관리합니다. [디자인 시스템](docs/design.md)과 [전후 화면 및 검수 기록](docs/review.md)을 함께 확인하세요.
+날짜별로 열두 별자리의 순위와 운세를 비교하는 화면입니다. 캐릭터 뷰와 같은 **예시 운세**를 사용합니다. 실제 방송 데이터 연동과 멤버별 개봉 처리는 포함하지 않습니다.
 
-![주간 캘린더](docs/review/final1440.png)
+![운세 캘린더](docs/review/ranking.png)
+
+## 운세 캘린더 사용법
+
+- 기본 주소 `/`에서 오늘까지의 운세를 봅니다. 가로 스크롤, 마우스 드래그, 화살표 또는 연월 선택으로 이동합니다. 세로로 스크롤해도 날짜가 상단에 고정됩니다.
+- 우측 상단에서 별자리를 고르면 해당 별자리가 날짜마다 라임색으로 표시됩니다. **순위만 보기**로 12개 순위를 비교하거나 **운세 요약 보기**로 돌아갑니다.
+- 카드를 누르면 하또와 함께 운세 전문과 조언이 열립니다. Tab으로 순위표에 들어간 뒤 방향키로 날짜와 순위, Home과 End로 첫 순위와 마지막 순위에 이동합니다. Enter로 열고 Esc로 닫습니다.
+- **내 일정**은 `/schedule.html`에 있습니다. 기존에 저장한 일정과 편집 기능을 유지합니다. 사이드바의 뉴하스 타임즈 로고로 운세 캘린더에 돌아옵니다.
+
+## 캐릭터 뷰와의 통합
+
+- `feat/character-view`의 `e64d7f4`에서 필요한 모듈과 자산을 같은 경로로 가져왔습니다. 브랜치 통합 시 `character/reader.jsx`의 헤더와 결과 부분에서 각각 `Masthead`, `ReadingCard`를 사용합니다. 메뉴와 홈 동작은 호출한 화면이 제공합니다. [디자인 시스템](docs/design.md)을 참고하세요.
+- 캐릭터 화면의 `?times=YYYY-MM-DD` 링크로 들어오면 해당 날짜를 표시합니다. 조회 가능 기간은 캐릭터 뷰와 같은 2000년 1월 1일부터 기기 현지의 오늘까지입니다.
+- `ranking/editions.ts`는 `character/edition.js`의 `pressForToday`를 통해 해당 날짜의 저장된 순위와 원문을 우선 사용합니다. 기록이 없으면 `character/fortune.js`의 `dailyRanking`을 사용합니다. 운세 키 `neuhas.times.demo.v1`은 읽기 전용입니다. 직접 선택한 강조 별자리 번호(0~11)만 `neuhas.calendar.highlight.v1`에 씁니다.
+- Vite는 `character/edition.js`에서 참조하는 `../calendar.js`를 `calendar.ts`로 해석합니다. 통합 시 구형 `calendar.js`를 중복으로 남기지 마세요. `dateKey`는 일수와 현지 Date를 모두 지원합니다. `vite.config.js`의 빌드 입력에 캐릭터 HTML을 추가하고 각 화면의 딥 링크를 검증하세요.
 
 ## 시작하기
 
@@ -13,9 +27,9 @@ npm ci
 npm run dev
 ```
 
-터미널에 표시된 주소를 엽니다. 필수 환경 변수는 없습니다. 빈 캘린더로 시작하려면 .env.example을 .env.local로 복사해 VITE_DEMO_EVENTS=false로 바꾸고 서버를 다시 시작합니다. 최초 실행에만 적용되며 기존 데이터와 저장된 빈 배열도 유지합니다. VITE_ 값은 클라이언트에 노출됩니다.
+터미널에 표시된 주소를 엽니다. 필수 환경 변수는 없습니다. 내 일정을 빈 상태로 시작하려면 .env.example을 .env.local로 복사해 VITE_DEMO_EVENTS=false로 바꾸고 서버를 다시 시작합니다. 최초 실행에만 적용되며 기존 데이터와 저장된 빈 배열도 유지합니다. VITE_ 값은 클라이언트에 노출됩니다.
 
-## 조작
+## 내 일정 조작
 
 - 좌우 스크롤, Shift + 휠, 빈 영역 드래그로 날짜를 탐색합니다. 화살표 버튼은 보기 단위로 이동합니다. 왼쪽 작은 달력에서 날짜를 누르면 해당 주 또는 해당 날짜부터 표시합니다.
 - 빈 칸을 누르면 30분 단위로 시작 시간을 정합니다. 일정 추가 버튼은 선택한 날 오전 9시를 사용합니다. 같은 날짜 안의 일정만 지원합니다.
@@ -43,7 +57,7 @@ npm test
 npm run preview
 ```
 
-앱 소스는 TypeScript strict 모드로 검사합니다. 브라우저 테스트는 별도 프로필에서 5180 포트를 사용합니다. Chromium만 실행할 때는 `npm test -- --project=chromium`을 사용합니다. 시스템 Chromium은 CHROMIUM_PATH 환경 변수로 선택합니다. 예시 데이터 기반 테스트는 VITE_DEMO_EVENTS 기본값을 사용합니다.
+TS와 TSX 소스는 TypeScript strict 모드로 검사합니다. 캐릭터 뷰에서 가져온 JS의 타입은 추론합니다. 브라우저 테스트는 별도 프로필에서 5180 포트를 사용합니다. Chromium만 실행할 때는 `npm test -- --project=chromium`을 사용합니다. 시스템 Chromium은 CHROMIUM_PATH 환경 변수로 선택합니다. 예시 데이터 기반 테스트는 VITE_DEMO_EVENTS 기본값을 사용합니다.
 
 정적 호스팅에는 dist/ 내용을 배포합니다. 하위 경로를 지원하도록 상대 경로로 빌드합니다. 주소가 바뀌면 기존 브라우저 저장소와 분리됩니다.
 
@@ -55,8 +69,10 @@ npm run preview
 | main.ts | 선택일 selected, 첫 표시일 first, 보기 일수 count, 날짜 열 렌더링, 편집·검색·복원 |
 | drag.ts | 클릭과 드래그 판별, 놓을 자리 계산과 취소 |
 | ui.ts | 아이콘, 팝오버 위치, 모션 |
-| index.html, style.css, companion.svg | 화면 구조와 접근성, 토큰과 반응형 레이아웃, 사이드바 그림 |
-| calendar.spec.js, playwright.config.js | 브라우저 회귀 테스트와 실행 환경 |
+| index.html, ranking/ | 운세 캘린더, 날짜 탐색, 선택, 상세 보기 |
+| character/ | 예시 운세, 별자리 도형, 하또, 공통 UI와 테마 |
+| schedule.html, style.css | 화면 구조와 접근성, 토큰과 반응형 레이아웃 |
+| ranking.spec.js, calendar.spec.js, playwright.config.js | 브라우저 회귀 테스트와 실행 환경 |
 
 localStorage의 `orbit.local.events.v1`에 다음 형식의 객체 배열을 유지합니다.
 

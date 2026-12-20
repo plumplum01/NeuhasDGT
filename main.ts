@@ -1,9 +1,10 @@
 import { initTimePickers } from "./time-picker";
 import { initDatePicker } from "./date-picker";
 import { beginDrag } from "./drag";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/noto-sans-kr";
 import "./style.css";
+import "./character/theme.css";
 import {
   categories,
   keys,

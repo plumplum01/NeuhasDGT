@@ -9,7 +9,7 @@ for (const [width, height] of [
 ]) {
   test("CRUD, undo, navigation " + width, async ({ page: p }) => {
     await p.setViewportSize({ width, height });
-    await p.goto("/");
+    await p.goto("/schedule.html");
     const title = p.locator("[name=title]");
     const card = (t) => p.locator(".card").filter({ hasText: t });
     const key = (k) => p.keyboard.press(k);
@@ -56,7 +56,7 @@ for (const [width, height] of [
   });
 }
 test("drag keeps duration and click context", async ({ page: p }) => {
-  await p.goto("/");
+  await p.goto("/schedule.html");
   const card = p.locator(".card").filter({ hasText: "주간 팀 미팅" });
   const pos = await card.boundingBox();
   await p.mouse.move(pos.x + 20, pos.y + 20);
@@ -86,7 +86,7 @@ test("drag keeps duration and click context", async ({ page: p }) => {
 test("v1 persistence, dense days, search, filters and private fields", async ({
   page: p,
 }) => {
-  await p.goto("/");
+  await p.goto("/schedule.html");
   const saved = (await read(p))[0];
   const data = Array.from({ length: 12 }, (_, i) => ({
     ...saved,
@@ -113,7 +113,7 @@ test("v1 persistence, dense days, search, filters and private fields", async ({
   await expect(p.locator("#empty")).toBeVisible();
 });
 test("failed save keeps draft and storage", async ({ page: p }) => {
-  await p.goto("/");
+  await p.goto("/schedule.html");
   const initial = await read(p);
   await p.evaluate(() => {
     Storage.prototype.setItem = () => {
@@ -131,7 +131,7 @@ test("keyboard, short overlap, reduced motion, invalid time and resize", async (
   page: p,
 }) => {
   await p.emulateMedia({ reducedMotion: "reduce" });
-  await p.goto("/");
+  await p.goto("/schedule.html");
   await p.keyboard.press("n");
   await p.fill("[name=title]", "마감");
   await p.fill("[name=end]", "08:00");
@@ -158,9 +158,9 @@ test("other tab changes do not overwrite a draft", async ({
   page: p,
   context,
 }) => {
-  await p.goto("/");
+  await p.goto("/schedule.html");
   const second = await context.newPage();
-  await second.goto("/");
+  await second.goto("/schedule.html");
   await p.click("#add");
   await p.fill("[name=title]", "초안");
   await second.click("#add");
@@ -173,7 +173,7 @@ test("other tab changes do not overwrite a draft", async ({
 test("empty local calendar, keyboard-only creation and undo", async ({
   page: p,
 }) => {
-  await p.goto("/");
+  await p.goto("/schedule.html");
   await p.evaluate((k) => localStorage.setItem(k, "[]"), storageKey);
   await p.reload();
   await expect(p.locator("#empty")).toBeVisible();
@@ -192,7 +192,7 @@ test("empty local calendar, keyboard-only creation and undo", async ({
 });
 
 test("날짜 선택기 연도와 월 이동, 날짜 저장과 재조회", async ({ page: p }) => {
-  await p.goto("/");
+  await p.goto("/schedule.html");
   await p.click("#add");
   await p.fill("[name=title]", "날짜 선택기 확인");
   await p.click("#dateTrigger");
@@ -224,7 +224,7 @@ test("날짜 선택기 연도와 월 이동, 날짜 저장과 재조회", async 
 });
 test("날짜 선택기 키보드, 취소, 오늘과 작은 화면", async ({ page: p }) => {
   await p.setViewportSize({ width: 390, height: 660 });
-  await p.goto("/");
+  await p.goto("/schedule.html");
   await p.click("#add");
   const trigger = p.locator("#dateTrigger");
   const picker = p.locator("#datePicker");
@@ -250,7 +250,7 @@ test("날짜 선택기 키보드, 취소, 오늘과 작은 화면", async ({ pag
   await expect(picker).toBeHidden();
 });
 test("날짜 선택기 바깥 클릭은 초안을 보존한다", async ({ page: p }) => {
-  await p.goto("/");
+  await p.goto("/schedule.html");
   await p.click("#add");
   await p.fill("[name=title]", "초안");
   await p.click("#dateTrigger");
@@ -263,7 +263,7 @@ test("날짜 선택기 바깥 클릭은 초안을 보존한다", async ({ page: 
 test("시간 선택기에서 시작과 종료 변경, 소요 시간과 저장 확인", async ({
   page: p,
 }) => {
-  await p.goto("/");
+  await p.goto("/schedule.html");
   await p.click("#add");
   await p.fill("[name=title]", "시간 변경");
   await p.getByRole("button", { name: "시작 시간 선택" }).click();
@@ -294,7 +294,7 @@ test("시간 선택기 키보드, 직접 입력, Esc 취소, 자정 경계", asy
   page: p,
 }) => {
   await p.setViewportSize({ width: 360, height: 640 });
-  await p.goto("/");
+  await p.goto("/schedule.html");
   await p.click("#add");
   await p.fill("[name=title]", "심야 일정");
   const start = p.locator("[name=start]"),
@@ -333,7 +333,7 @@ test("시간 선택기 키보드, 직접 입력, Esc 취소, 자정 경계", asy
 });
 
 test("시와 분 독립 변경, 같은 시각 제한, 원래 값 복구", async ({ page: p }) => {
-  await p.goto("/");
+  await p.goto("/schedule.html");
   await p.click("#add");
   const end = p.locator("[name=end]");
   await p.fill("[name=start]", "09:24");
