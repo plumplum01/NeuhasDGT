@@ -23,6 +23,8 @@ import "@fontsource/nanum-pen-script";
 import "../character/style.css";
 import "../character/poster.css";
 import "./ranking.css";
+import "./period.css";
+import { PeriodBoard, PeriodSlider, periodName, week } from "./period";
 import { Button } from "../character/components/ui/button";
 import { Masthead } from "../character/components/masthead";
 import { HattoEditor } from "../character/components/art";
@@ -54,7 +56,23 @@ function App() {
   const [override, setSign] = useState(savedSign);
   const sign = override ?? press.memberSign;
   const [compact, setCompact] = useState(false);
-  const [detail, setDetail] = useState<Reading | null>(null);
+  const [detail, setDetail] = useState<{ day: number; result: Reading } | null>(
+    null,
+  );
+  const [count, setCount] = useState(() => {
+    const n = Number(new URLSearchParams(location.search).get("days"));
+    return Number.isInteger(n) && n >= 1 && n <= week ? n : 1;
+  });
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (count === 1) url.searchParams.delete("days");
+    else url.searchParams.set("days", String(count));
+    if (url.href !== location.href) history.replaceState(null, "", url);
+  }, [count]);
+  const [pageKey, setPageKey] = useState(0);
+  const single = count === 1;
+  const start = Math.max(earliest, day - count + 1);
+  const end = start + count - 1;
   const [speech, setSpeech] = useState<{ text: string; mood: string } | null>(
     null,
   );
@@ -107,11 +125,14 @@ function App() {
     [now],
   );
   function pageTo(target: number) {
+    // Explicit date jumps start at the top of the chosen page, even when
+    // today's column is currently scrolled off screen within the same week.
+    setPageKey((n) => n + 1);
     if (
       target !== day &&
       !matchMedia("(prefers-reduced-motion:reduce)").matches
     ) {
-      document.querySelector(".day-pages")?.animate(
+      document.querySelector(".notes")?.animate(
         [
           {
             translate: (target < day ? "-24px" : "24px") + " 0",
@@ -142,6 +163,22 @@ function App() {
       ?.querySelector<HTMLButtonElement>('[data-rank="' + dest + '"]');
     el?.focus({ preventScroll: true });
     el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function renderNotes(d: number) {
+    return press.rows(d).map((result) => (
+      <FortuneTile
+        key={result.sign + "-" + compact + "-" + (d >= start && d <= end)}
+        result={result}
+        highlighted={result.sign === sign}
+        onKeyDown={single ? (e) => move(e, result.rank) : undefined}
+        date={single ? undefined : d}
+        onOpen={() => {
+          hop();
+          if (!muted) chime();
+        }}
+        onDetail={() => setDetail({ day: d, result })}
+      />
+    ));
   }
   return (
     <>
@@ -179,23 +216,33 @@ function App() {
           }}
         />
       </Masthead>
-      <main id="team" className="almanac">
+      <main
+        id="team"
+        className="almanac"
+        data-multi={!single ? count : undefined}
+      >
         <div className="heading">
-          <button className="small" onClick={() => setDetail(selected)}>
-            <ChevronLeft />내 운세
-          </button>
           <button
             className="small"
-            aria-pressed={compact}
-            onClick={() => setCompact(!compact)}
+            onClick={() => setDetail({ day, result: selected })}
           >
-            {compact ? <List /> : <ChartNoAxesColumn />}
-            {compact ? "운세 요약 보기" : "순위만 보기"}
+            <ChevronLeft />내 운세
           </button>
-          <button className="small" onClick={() => pageTo(now)}>
-            <CalendarCheck />
-            오늘
-          </button>
+          <PeriodSlider count={count} change={setCount} />
+          <div className="view-actions">
+            <button
+              className="small"
+              aria-pressed={compact}
+              onClick={() => setCompact(!compact)}
+            >
+              {compact ? <List /> : <ChartNoAxesColumn />}
+              {compact ? "운세 요약 보기" : "순위만 보기"}
+            </button>
+            <button className="small" onClick={() => pageTo(now)}>
+              <CalendarCheck />
+              오늘
+            </button>
+          </div>
         </div>
         <div className="feature">
           <div className="friends-intro">
@@ -210,22 +257,34 @@ function App() {
               <div className="date">
                 <button
                   aria-label="이전 날짜"
-                  disabled={day === earliest}
-                  onClick={() => pageTo(day - 1)}
+                  disabled={start === earliest}
+                  onClick={() =>
+                    pageTo(Math.max(earliest + count - 1, end - count))
+                  }
                 >
                   <ChevronLeft />
                 </button>
-                <MonthPicker day={day} today={now} go={pageTo} />
+                <MonthPicker
+                  day={day}
+                  today={now}
+                  go={pageTo}
+                  range={single ? undefined : periodName(start, end)}
+                />
                 <button
                   aria-label="다음 날짜"
-                  disabled={isToday}
-                  onClick={() => pageTo(day + 1)}
+                  disabled={end === now}
+                  onClick={() => pageTo(end + count)}
                 >
                   <ChevronRight />
                 </button>
               </div>
               <h1 id="friends-title">
-                {isToday ? "오늘" : "이날"} 별자리 운세는?
+                {single
+                  ? isToday
+                    ? "오늘 별자리 운세는?"
+                    : "이날 별자리 운세는?"
+                  : (count === week ? "일주일" : count + "일") +
+                    "간의 별자리 운세"}
               </h1>
               <div id="speech" hidden={!speech} role="status">
                 {speech?.text}
@@ -233,23 +292,25 @@ function App() {
             </div>
           </div>
           <div className="notes" data-compact={compact || undefined}>
-            <DayPages day={day} today={now} go={go}>
-              {(d) =>
-                press.rows(d).map((result) => (
-                  <FortuneTile
-                    key={result.sign + "-" + (d === day) + "-" + compact}
-                    result={result}
-                    highlighted={result.sign === sign}
-                    onKeyDown={(e) => move(e, result.rank)}
-                    onOpen={() => {
-                      hop();
-                      if (!muted) chime();
-                    }}
-                    onDetail={() => setDetail(result)}
-                  />
-                ))
-              }
-            </DayPages>
+            {single ? (
+              <DayPages key={pageKey} day={day} today={now} go={go}>
+                {renderNotes}
+              </DayPages>
+            ) : (
+              <PeriodBoard
+                key={pageKey}
+                start={start}
+                end={end}
+                today={now}
+                go={go}
+                openDay={(d) => {
+                  setCount(1);
+                  go(d);
+                }}
+              >
+                {renderNotes}
+              </PeriodBoard>
+            )}
           </div>
         </div>
         <footer>
@@ -258,7 +319,11 @@ function App() {
         </footer>
       </main>
       {detail && (
-        <Details day={day} result={detail} onClose={() => setDetail(null)} />
+        <Details
+          day={detail.day}
+          result={detail.result}
+          onClose={() => setDetail(null)}
+        />
       )}
     </>
   );

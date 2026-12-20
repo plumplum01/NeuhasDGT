@@ -159,3 +159,156 @@ test("saved edition overrides the demo without changing its stored content", asy
     await p.evaluate(() => localStorage.getItem("neuhas.times.demo.v1")),
   ).toBe(record);
 });
+
+const days = (p) => p.locator(".date-notes:not([inert])");
+const slider = (p) => p.getByRole("slider", { name: "표시 일수" });
+
+test("Drag and keyboard set all seven periods, preserving the end date", async ({
+  page: p,
+}) => {
+  const bar = slider(p);
+  await expect(bar).toHaveValue("1");
+  const rect = await bar.boundingBox();
+  await p.mouse.move(rect.x + 16, rect.y + 18);
+  await p.mouse.down();
+  for (let i = 2; i <= 7; i++) {
+    await p.mouse.move(
+      rect.x + 16 + ((rect.width - 32) * (i - 1)) / 6,
+      rect.y + 18,
+    );
+    await expect(bar).toHaveValue(String(i));
+    await expect(days(p)).toHaveCount(i);
+    await expect(days(p).last().locator("time")).toHaveAttribute(
+      "datetime",
+      "2026-12-02",
+    );
+  }
+  await p.mouse.up();
+  await expect(days(p).first().locator("time")).toHaveAttribute(
+    "datetime",
+    "2026-11-26",
+  );
+  await expect(p).toHaveURL(/days=7/);
+  await p.reload();
+  await expect(days(p)).toHaveCount(7);
+  await bar.press("ArrowLeft");
+  await expect(days(p)).toHaveCount(6);
+  await bar.press("Home");
+  await expect(notes(p)).toHaveCount(12);
+  await bar.press("End");
+  await expect(days(p)).toHaveCount(7);
+  await days(p).nth(1).locator(".day-label").click();
+  await expect(date(p)).toHaveAttribute(
+    "aria-label",
+    "2026년 11월 27일 금요일",
+  );
+  await expect(bar).toHaveValue("1");
+});
+
+test("Week aligns all twelve ranks even after advice expands, and the detail uses its own date", async ({
+  page: p,
+}) => {
+  await p.getByRole("button", { name: "일주일 보기" }).click();
+  const board = p.locator(".period-board");
+  const checkRows = async () => {
+    const aligned = await board.evaluate((el) => {
+      const refs = Array.from(el.querySelectorAll(".position"));
+      const center = (node) => {
+        const r = node.getBoundingClientRect();
+        return r.top + r.height / 2;
+      };
+      const cols = Array.from(el.querySelectorAll(".date-notes:not([inert])"));
+      return (
+        cols.length === 7 &&
+        refs.length === 12 &&
+        refs.every(
+          (label, i) =>
+            label.textContent === i + 1 + "위" &&
+            cols.every((col) => {
+              const tile = col.querySelectorAll(".reading-row")[i];
+              return (
+                tile.querySelector(".member").dataset.rank === String(i + 1) &&
+                Math.abs(center(label) - center(tile)) < 2
+              );
+            }),
+        )
+      );
+    });
+    expect(aligned).toBeTruthy();
+  };
+  await p.evaluate(() => document.fonts.ready);
+  await checkRows();
+  const first = days(p).first();
+  await first.locator(".member").first().click();
+  await checkRows();
+  await first.getByRole("button", { name: "크게 보기" }).click();
+  await expect(p.locator("dialog")).toContainText("11월 26일");
+  await p.keyboard.press("Escape");
+  await p.getByText("순위만 보기").click();
+  await checkRows();
+  await expect(first.locator(".forecast").first()).toBeHidden();
+  await first.locator(".member").first().press("ArrowRight");
+  await expect(days(p).nth(1).locator(".member").first()).toBeFocused();
+  await p.keyboard.press("End");
+  await expect(days(p).nth(1).locator(".member").last()).toBeFocused();
+  await expect(days(p).nth(1).locator(".day-label")).toBeInViewport();
+});
+
+test("Week navigation across months, horizontal gestures and sticky mobile rank labels", async ({
+  page: p,
+}) => {
+  await slider(p).press("End");
+  await p.getByLabel("이전 날짜").click();
+  await expect(days(p).first().locator("time")).toHaveAttribute(
+    "datetime",
+    "2026-11-19",
+  );
+  await p.getByRole("button", { name: "오늘", exact: true }).click();
+  await expect(days(p).first().locator("time")).toHaveAttribute(
+    "datetime",
+    "2026-11-26",
+  );
+  const board = p.locator(".period-board");
+  await board.hover();
+  await p.mouse.wheel(-200, 0);
+  await expect(days(p).first().locator("time")).toHaveAttribute(
+    "datetime",
+    "2026-11-25",
+  );
+  await p.mouse.move(410, 340);
+  await p.mouse.down();
+  await p.mouse.move(570, 340, { steps: 6 });
+  await p.mouse.up();
+  await expect(days(p).first().locator("time")).toHaveAttribute(
+    "datetime",
+    "2026-11-24",
+  );
+  await expect(board.locator(".advice:visible")).toHaveCount(0);
+  for (const width of [320, 390, 1280, 1440, 1920]) {
+    await p.setViewportSize({ width, height: 800 });
+    await expect(days(p).last().locator("time")).toBeInViewport();
+    expect(await p.evaluate(() => document.body.scrollWidth)).toBe(width);
+    await expect(board.locator(".position").first()).toBeInViewport();
+  }
+  await board.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(board.locator(".position").last()).toBeInViewport();
+  await expect(days(p).last().locator(".day-label")).toBeInViewport();
+});
+
+test("Today restores the last column and top rank after browsing inside a narrow week", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await slider(p).press("End");
+  const board = p.locator(".period-board");
+  const today = days(p).last();
+  await expect(today.locator("time")).toBeInViewport();
+  await board.evaluate((el) => {
+    el.scrollLeft -= el.clientWidth;
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect(today.locator("time")).not.toBeInViewport();
+  await p.getByRole("button", { name: "오늘", exact: true }).click();
+  await expect(today.locator(".member").first()).toBeInViewport({ ratio: 0.9 });
+  await expect(board.locator(".position").first()).toBeInViewport();
+});

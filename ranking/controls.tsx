@@ -164,12 +164,17 @@ function Month({ day, today, go }: Dates) {
     </>
   );
 }
-export function MonthPicker({ day, today, go }: Dates) {
+export function MonthPicker({
+  day,
+  today,
+  go,
+  range,
+}: Dates & { range?: string }) {
   return (
     <Popup
       kind="month-picker"
       label={"날짜 선택, " + monthName(day)}
-      trigger={dayName(day)}
+      trigger={range ?? dayName(day)}
     >
       {(close) => (
         <Month

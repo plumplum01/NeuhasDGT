@@ -1,0 +1,398 @@
+/* Keep the thumb stationary under the pointer as the paper board widens. */
+#team.almanac > .heading {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.view-actions,
+.period {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.view-actions {
+  justify-self: end;
+}
+.period {
+  gap: 6px;
+}
+#team .period button {
+  margin: 0;
+  padding: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.period button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rail {
+  width: 180px;
+  height: 36px;
+  position: relative;
+}
+#team .rail input {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: linear-gradient(var(--ink), var(--ink)) center/ calc(100% - 32px)
+    3px no-repeat;
+  cursor: ew-resize;
+}
+.rail input::-webkit-slider-thumb {
+  appearance: none;
+  width: 32px;
+  height: 30px;
+  background: transparent;
+}
+.rail input::-moz-range-thumb {
+  width: 32px;
+  height: 30px;
+  border: none;
+  background: transparent;
+}
+.rail span {
+  position: absolute;
+  left: calc((100% - 32px) * var(--step) / 6);
+  top: 4px;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  background: var(--lime);
+  clip-path: var(--cut-b);
+  rotate: -4deg;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: -0.05em;
+  transition: scale 0.15s var(--ease);
+}
+.rail:before {
+  content: "";
+  position: absolute;
+  inset: 14px 15px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px calc(100% / 6)
+  );
+}
+.rail:hover span,
+.rail:focus-within span {
+  scale: 1.08;
+}
+.rail input:active + span {
+  scale: 0.97;
+  rotate: 0deg;
+}
+#team[data-multi] {
+  width: min(100% - 56px, 1250px);
+}
+#team[data-multi="2"],
+#team[data-multi="3"] {
+  max-width: 860px;
+}
+#team[data-multi="4"] {
+  max-width: 1040px;
+}
+#team[data-multi] .art {
+  width: 102px;
+}
+#team[data-multi] .friends-intro {
+  gap: 12px;
+  padding-block: 0 8px;
+}
+#team[data-multi] #friends-title {
+  font-size: clamp(35px, 4vw, 52px);
+}
+.period-board {
+  --axis: 62px;
+  --label: 52px;
+  --column: 170px;
+  height: calc(100dvh - 290px);
+  min-height: 380px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #1115 transparent;
+  scroll-padding: var(--label) 0 0 var(--axis);
+  overscroll-behavior-x: contain;
+  user-select: none;
+  isolation: isolate;
+}
+.period-board.dragging,
+.period-board.dragging button {
+  cursor: grabbing;
+}
+.period-strip {
+  display: grid;
+  grid-template-columns: var(--axis);
+  grid-auto-columns: var(--column);
+  grid-template-rows: var(--label) repeat(12, auto);
+  grid-auto-flow: column;
+  width: max-content;
+}
+.rank-scale,
+.date-notes {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+.rank-scale {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--paper);
+}
+.rank-scale span,
+#team .day-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+}
+.rank-scale .position {
+  font-size: 30px;
+  gap: 2px;
+}
+.position small {
+  font-size: 14px;
+  margin-top: 8px;
+  letter-spacing: -0.04em;
+}
+.day-label {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+#team .day-label {
+  border-radius: 0;
+}
+.day-label time {
+  font-size: 24px;
+}
+.day-label b {
+  background: var(--lime);
+  padding: 1px 6px;
+  rotate: -4deg;
+  clip-path: var(--cut-b);
+  font-size: 12px;
+}
+.day-label:hover time,
+.day-label[aria-current] time {
+  text-decoration: underline 3px var(--red);
+  text-underline-offset: 4px;
+}
+.date-notes {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A query container on the column itself breaks shared subgrid rows. */
+.date-notes .reading-row {
+  container-type: inline-size;
+}
+.date-notes .reading-row:nth-child(n) {
+  margin: 5px;
+  display: flex;
+  flex-direction: column;
+  --tile: var(--tan);
+}
+.date-notes .reading-row:is([data-sign="0"], [data-sign="8"]) {
+  --tile: var(--pink);
+}
+.date-notes .reading-row:is([data-sign="1"], [data-sign="10"]) {
+  --tile: var(--blue);
+}
+.date-notes .reading-row:is([data-sign="3"], [data-sign="5"]) {
+  --tile: var(--green);
+}
+.date-notes .reading-row:is([data-sign="4"], [data-sign="6"]) {
+  --tile: var(--orange);
+}
+.date-notes .reading-row:is([data-sign="7"], [data-sign="11"]) {
+  --tile: var(--magenta);
+}
+.date-notes .reading-row[data-highlight] {
+  --tile: var(--lime);
+}
+.date-notes .reading-row:before {
+  rotate: -0.8deg;
+  transition: rotate 0.18s var(--ease);
+}
+.date-notes .reading-row:nth-child(2n):before {
+  rotate: 0.65deg;
+  clip-path: var(--cut-b);
+}
+.date-notes .reading-row:has(.member:hover):before {
+  rotate: 0deg;
+}
+#team .date-notes .member {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  gap: 4px;
+  min-height: 94px;
+}
+#team .date-notes .member .meta {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+  font-size: 18px;
+}
+#team .date-notes .member .meta b {
+  font-size: inherit;
+}
+#team .date-notes .member .meta .rank {
+  display: none;
+}
+#team .date-notes .member .meta .me {
+  margin: 0;
+  font-size: 11px;
+}
+.date-notes .member .lucide {
+  width: 14px;
+  height: 14px;
+}
+.date-notes .forecast {
+  font-size: 14px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.date-notes .forecast mark {
+  text-decoration: none;
+}
+.date-notes .advice {
+  padding: 8px;
+}
+.date-notes .advice p {
+  font-size: 14px;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+#team [data-compact] .date-notes .member {
+  min-height: 38px;
+  padding: 6px;
+}
+[data-compact] .date-notes .reading-row:nth-child(n) {
+  margin-block: 3px;
+}
+@container (min-width:250px) {
+  #team .date-notes .member .meta {
+    font-size: 22px;
+  }
+  #team .date-notes .member {
+    padding: 16px;
+    gap: 8px;
+  }
+  .date-notes .forecast {
+    font-size: 17px;
+  }
+}
+@container (max-width:165px) {
+  #team .date-notes .member .meta {
+    font-size: 16px;
+  }
+  #team .date-notes .member .me {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+  .date-notes .forecast {
+    font-size: 13px;
+  }
+  .date-notes .advice img {
+    width: 16px;
+  }
+}
+@media (max-width: 760px) {
+  #team.almanac > .heading {
+    grid-template-columns: 1fr auto;
+    row-gap: 0 !important;
+  }
+  .period {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+  .view-actions {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  #team[data-multi] {
+    width: calc(100% - 24px);
+  }
+  #team[data-multi] .art {
+    width: clamp(62px, 18vw, 96px);
+  }
+  #team[data-multi] #friends-title {
+    font-size: clamp(20px, 6.3vw, 35px);
+  }
+  #team[data-multi] .date .month-picker > button {
+    font-size: 12px;
+  }
+  .period-board {
+    --axis: 44px;
+    --label: 44px;
+    height: calc(100dvh - 258px);
+  }
+  .rank-scale .position {
+    font-size: 22px;
+  }
+  .position small {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .day-label time {
+    font-size: 20px;
+  }
+}
+
+#team .rail input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+#team .date-notes .member {
+  text-align: center;
+}
+.date-notes .member .meta b {
+  white-space: nowrap;
+}
+#team .date-notes .member .meta .me {
+  padding-inline: 4px;
+}
+[data-compact] .period-board .position {
+  font-size: 23px;
+}
+#team [data-compact] .period-board .member .meta {
+  font-size: 16px;
+}
+@container (max-width:145px) {
+  #team .date-notes .member .meta {
+    font-size: 15px;
+  }
+  #team .date-notes .member .meta .me {
+    font-size: 10px;
+    padding: 1px 3px;
+  }
+  #team .date-notes .member .meta:has(.me) .lucide {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  #team[data-multi] .date .month-picker > button {
+    font-size: 11px;
+  }
+  #team[data-multi] .art {
+    width: 50px;
+  }
+}

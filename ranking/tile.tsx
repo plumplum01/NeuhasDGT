@@ -1,13 +1,15 @@
 import { useId, useRef, useState, type KeyboardEventHandler } from "react";
 import { ChevronRight, Expand } from "lucide-react";
 import mark from "../character/mark.svg";
+import { dayName } from "./controls";
 import { signs } from "../character/fortune";
 import type { Reading } from "./editions";
 
 type FortuneTileProps = {
   result: Reading;
   highlighted: boolean;
-  onKeyDown: KeyboardEventHandler<HTMLButtonElement>;
+  date?: number;
+  onKeyDown?: KeyboardEventHandler<HTMLButtonElement>;
   onOpen: () => void;
   onDetail: () => void;
 };
@@ -16,6 +18,7 @@ type FortuneTileProps = {
 export function FortuneTile({
   result,
   highlighted,
+  date,
   onKeyDown,
   onOpen,
   onDetail,
@@ -33,6 +36,7 @@ export function FortuneTile({
   return (
     <article
       className="reading-row"
+      data-sign={sign}
       data-highlight={highlighted || undefined}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
@@ -45,6 +49,17 @@ export function FortuneTile({
         ref={trigger}
         className="member fortune"
         data-rank={rank}
+        aria-label={
+          date === undefined
+            ? undefined
+            : dayName(date) +
+              " " +
+              rank +
+              "위 " +
+              signs[sign][0] +
+              " " +
+              forecast
+        }
         aria-expanded={open}
         aria-controls={id}
         onKeyDown={onKeyDown}
