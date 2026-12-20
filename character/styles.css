@@ -107,7 +107,15 @@ body {
 .doc-subject { font-weight: 800; }
 .doc-section { margin-bottom: 2.6cqw; }
 .doc-num { font-weight: 800; }
-.quote { font-size: 3.3cqw; font-weight: 700; padding: 1cqw 0 0 2.4cqw; }
+.doc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; }
+.doc-scope { font-size: 2.1cqw; font-weight: 700; white-space: nowrap; }
+.doc-scope.is-common { font-weight: 400; color: var(--ink-soft); }
+.sign-mark {
+  color: inherit;
+  background: linear-gradient(transparent 58%, var(--highlight) 58%);
+}
+.is-mine .quote { border-left: 3px solid var(--highlight); }
+.quote { font-size: 3.3cqw; font-weight: 700; margin-left: 2.4cqw; padding: 0.6cqw 0 0.6cqw 2cqw; margin-top: 0.8cqw; }
 
 .rank {
   list-style: none; margin: 1cqw 0 0; padding: 0 0 0 2.4cqw;

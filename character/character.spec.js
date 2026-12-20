@@ -91,7 +91,7 @@ test("공문서는 12별자리와 취소선이 그어진 13번째 줄을 보여 
   await expect(page.locator(".quote")).not.toBeEmpty();
 });
 
-test("같은 날 같은 별자리는 항상 같은 공문서이고, 별자리를 바꾸면 내 줄만 바뀐다", async ({
+test("같은 날 같은 별자리는 항상 같은 공문서이고, 별자리를 바꾸면 순위는 그대로 두고 내 지침만 바뀐다", async ({
   page,
 }) => {
   const ranking = await page.locator(".rank").textContent();
@@ -103,7 +103,10 @@ test("같은 날 같은 별자리는 항상 같은 공문서이고, 별자리를
   await page.getByLabel("내 별자리").selectOption("pisces");
   await expect(page.locator(".rank li.is-me")).toContainText("물고기자리");
   await expect(page.locator(".rank")).toHaveText(ranking);
-  await expect(page.locator(".quote")).toHaveText(quote);
+  await expect(page.locator(".is-mine .sign-mark")).toHaveText("물고기자리");
+  await expect(page.locator(".quote")).not.toHaveText(quote);
+  const myNo = await page.locator(".rank li.is-me .rank-no").textContent();
+  await expect(page.locator(".is-mine .doc-scope")).toHaveText(`오늘 ${myNo}위`);
 
   await page.reload();
   await expect(page.getByLabel("내 별자리")).toHaveValue("pisces");

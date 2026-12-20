@@ -7,7 +7,7 @@ import { MarginNotes, type Note } from './MarginNotes'
 import { Typewriter } from './Typewriter'
 
 /**
- * 하늘의 공식 별자리 관리국에서 내려온 오늘의 공문서 (본론).
+ * 하늘의 별자리 관리 부서에서 내려온 오늘의 공문서 (본론).
  * - 본문: 자기계발서풍 지침
  * - 순위: 12별자리 + 취소선 그어진 13번째 줄(고양이자리)
  * - 붙임: 고양이 보따리에서 떨어진 행운 물품
@@ -71,13 +71,20 @@ export function OfficialDocument({
           <dd className="doc-subject">오늘의 지침</dd>
         </dl>
 
-        <section className="doc-section">
-          <p className="doc-num">1. 지침</p>
+        {/* 1은 내 별자리에게만 온 내용, 2는 모두가 같이 보는 내용. 머리말로 둘을 구분한다 */}
+        <section className="doc-section is-mine">
+          <p className="doc-head">
+            <span className="doc-num">1. <mark className="sign-mark">{me?.name}</mark> 지침</span>
+            <span className="doc-scope">오늘 {fortune.myRank}위</span>
+          </p>
           <p className="quote">{fortune.quote}</p>
         </section>
 
         <section className="doc-section">
-          <p className="doc-num">2. 일일 순위</p>
+          <p className="doc-head">
+            <span className="doc-num">2. 일일 순위</span>
+            <span className="doc-scope is-common">12별자리 공통</span>
+          </p>
           <ol className="rank">
             {fortune.ranking.map((s, i) => (
               <li key={s.id} className={s.id === userSign ? 'is-me' : undefined}>
@@ -118,8 +125,8 @@ export function OfficialDocument({
         </section>
 
         <footer className="doc-footer">
-          <span>천구 별자리 관리국</span>
-          <span className="seal">관리국<br />직인</span>
+          <span>별자리 관리 부서</span>
+          <span className="seal">관리부서<br />직인</span>
         </footer>
 
         <MarginNotes notes={notes} enabled={notesEnabled} onChange={onNotesChange} />
@@ -140,7 +147,7 @@ export function OfficialDocument({
       >
         <div className="cover-frame">
           <div>
-            <p className="cover-org">천구 별자리 관리국</p>
+            <p className="cover-org">별자리 관리 부서</p>
             <p className="cover-title">오늘의 지침</p>
           </div>
           <div className="cover-bottom">
@@ -149,7 +156,7 @@ export function OfficialDocument({
               <br />
               {fortune.docNo} · 수신 {me?.name}
             </p>
-            <span className="seal">관리국<br />직인</span>
+            <span className="seal">관리부서<br />직인</span>
           </div>
         </div>
         {dragEnabled && (

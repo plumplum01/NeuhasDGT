@@ -1,0 +1,324 @@
+<title>고양이자리 운세 설계</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="고양이자리 운세 캐릭터뷰의 스토리와 알고리즘을 정리한 팀 공유 문서입니다. 컨셉과 캐릭터 설정, 장면별 연출, 설계 원칙, 상태 흐름도와 물리 계산 흐름도, 현재 한계와 팀이 정할 질문을 담고 있습니다. 공문서 양식을 닮은 머리말과 흰 종이 위의 흐름도로 구성했습니다. 기획서, 설계 문서, 스토리보드라고도 부를 수 있습니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+  /* Layout: 공문서 한 장을 세로로 읽는 단일 컬럼. 흐름도는 항상 흰 종이 위에 올려 두 테마에서 같은 모양으로 읽힌다. */
+  :root {
+    --bg: #eceae4;
+    --surface: #fbfaf6;
+    --ink: #1f2130;
+    --ink-soft: #5d5f6e;
+    --line: #cfcdc4;
+    --navy: #2c3150;
+    --star: #ffe7a3;
+    --pencil: #3456a6;
+    --seal: #c2412d;
+    --sheet: #fbfaf6;
+    --sheet-ink: #1f2130;
+    --sheet-line: #cfcdc4;
+    --serif: 'Nanum Myeongjo', 'Batang', serif;
+    --sans: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+    --hand: 'Nanum Pen Script', cursive;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #14161e;
+      --surface: #1b1e29;
+      --ink: #ecebe6;
+      --ink-soft: #a6a8b6;
+      --line: #343848;
+      --navy: #b8c0f2;
+      --pencil: #8fa8ec;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #14161e;
+    --surface: #1b1e29;
+    --ink: #ecebe6;
+    --ink-soft: #a6a8b6;
+    --line: #343848;
+    --navy: #b8c0f2;
+    --pencil: #8fa8ec;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.75;
+    padding-block: 40px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    word-break: keep-all;
+  }
+  main { max-width: 860px; margin: 0 auto; display: grid; gap: 56px; }
+  section { display: grid; gap: 20px; }
+
+  /* 머리말: 공문서 양식 */
+  header { display: grid; gap: 22px; }
+  .org { font-family: var(--serif); font-size: 13px; letter-spacing: 0.32em; color: var(--ink-soft); font-weight: 700; margin: 0; }
+  h1 { font-family: var(--serif); font-size: clamp(34px, 7vw, 54px); font-weight: 800; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .memo { font-family: var(--hand); font-size: clamp(26px, 5vw, 34px); line-height: 1.25; color: var(--pencil); margin: 0; rotate: -1.2deg; transform-origin: left center; }
+  .meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 20px; margin: 0; padding: 14px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); font-size: 14px; }
+  .meta dt { color: var(--ink-soft); }
+  .meta dd { margin: 0; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .toc a { display: inline-block; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 13px; background: var(--surface); }
+  .toc a:hover, .toc a:focus-visible { border-color: var(--navy); outline: none; }
+
+  h2 { font-family: var(--serif); font-size: 26px; font-weight: 800; margin: 0; padding-bottom: 10px; border-bottom: 2px solid var(--ink); scroll-margin-top: 16px; }
+  h2 small { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-left: 10px; }
+  h3 { font-family: var(--serif); font-size: 19px; font-weight: 800; margin: 12px 0 0; }
+  p { margin: 0; max-width: 68ch; }
+  .note { color: var(--ink-soft); font-size: 14px; }
+
+  /* 표 */
+  .scroll { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; line-height: 1.6; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 700; color: var(--ink-soft); background: color-mix(in srgb, var(--surface) 70%, var(--bg)); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td code, .phase { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; color: var(--navy); white-space: nowrap; }
+  .scene { font-weight: 700; white-space: nowrap; }
+
+  /* 원칙 */
+  ol.rules { margin: 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 10px; }
+  ol.rules li { counter-increment: r; display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: baseline; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); }
+  ol.rules li::before { content: counter(r); font-family: var(--serif); font-weight: 800; font-size: 18px; color: var(--navy); text-align: center; }
+  ol.rules b { font-weight: 700; }
+  ol.rules.new li { border-color: var(--navy); }
+
+  /* 흐름도: 흰 종이 */
+  .sheet { background: var(--sheet); color: var(--sheet-ink); border: 1px solid var(--sheet-line); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.12); padding: 20px; overflow-x: auto; display: grid; gap: 12px; }
+  .sheet pre.mermaid { margin: 0; display: grid; justify-content: center; }
+  .sheet pre.mermaid svg { max-width: none; }
+  .cap { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .cap strong { font-family: var(--serif); font-size: 17px; font-weight: 800; }
+  .cap span { color: #5d5f6e; font-size: 13px; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+  ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .box { background: var(--surface); border: 1px solid var(--line); padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+  .box h3 { margin: 0; font-size: 17px; }
+  .box.ask { border-color: var(--navy); }
+  pre.cmd { margin: 0; padding: 14px 16px; background: var(--navy); color: var(--surface); font-size: 13px; overflow-x: auto; }
+  :root[data-theme="dark"] pre.cmd { color: #14161e; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) pre.cmd { color: #14161e; } }
+  .seal { justify-self: end; display: grid; place-items: center; width: 64px; height: 64px; border: 2px solid var(--seal); border-radius: 50%; color: var(--seal); font-size: 11px; line-height: 1.2; text-align: center; rotate: -10deg; opacity: .85; margin: 0; }
+  @media (max-width: 520px) { h2 small { display: block; margin: 4px 0 0; } }
+</style>
+
+<main>
+  <header>
+    <p class="org">별자리 관리 부서</p>
+    <h1>고양이자리 운세</h1>
+    <p class="memo">우리 사이에 가장 재미있는 이야기는 종종 본론 밖에.</p>
+    <dl class="meta">
+      <dt>수신</dt><dd>팀원 (기획·디자인·개발)</dd>
+      <dt>제목</dt><dd>캐릭터뷰의 스토리와 알고리즘</dd>
+      <dt>대상 화면</dt><dd>/character/ · 브랜치 feat/character-view</dd>
+      <dt>상태</dt><dd>프로토타입. 운세 데이터는 예시이고 저장은 내 브라우저에만 됩니다.</dd>
+    </dl>
+    <ul class="toc">
+      <li><a href="#story">1 스토리</a></li>
+      <li><a href="#algo">2 알고리즘</a></li>
+      <li><a href="#scope">3 범위와 남은 질문</a></li>
+      <li><a href="#run">4 실행</a></li>
+    </ul>
+  </header>
+
+  <section id="story">
+    <h2>1. 스토리</h2>
+
+    <h3>한 줄 컨셉</h3>
+    <p>누구나 아는 진부한 <b>공문서</b>(본론) 위에, 친구들이 <b>손글씨로 끄적이는 코멘트</b>(본론 밖)가 얹힙니다. 운세는 하늘의 "별자리 관리 부서"가 내려보내는 공문서입니다. 고양이는 그 부서에 등록되지 않은 별자리 중 하나입니다. 12별자리가 순위를 다투는 문서에 취소선으로만 이름이 남아 있고, 순위 경쟁에 끼지 않는 유일한 별자리라서 그 종이와 같이 내려옵니다.</p>
+
+    <h3>캐릭터: 고양이자리</h3>
+    <ul class="plain">
+      <li>1799년 랄랑드가 만든 별자리(Felis)입니다. 1922년 국제천문연맹이 88개 별자리를 확정할 때 빠져서, 부서에 등록되지 않은 별자리가 되었습니다.</li>
+      <li>12별자리 모두와 적당히 친하고 누구 편도 아닙니다. 순위 경쟁에 끼지 않는 유일한 별자리라서, 순위가 적힌 문서 곁에 있어도 이상하지 않습니다.</li>
+      <li>다시 공식 별자리가 될 수 있을지는 아무도 모릅니다. 본인은 신경 안 쓰는 척합니다.</li>
+      <li>자기 자리가 없어서 보따리 하나를 들고 12별자리 사이를 어슬렁거립니다. 몸 위의 점을 이으면 고양이자리 모양이 됩니다.</li>
+      <li>순위표 13번째 줄에는 취소선이 그어진 "고양이자리"가 있습니다.</li>
+    </ul>
+
+    <h3>장면</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>장면</th><th>phase</th><th>사용자가 하는 일</th><th>화면에서 일어나는 일</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td class="scene">S0</td><td><code>empty</code></td><td>없음</td><td>빈 책상</td><td>등장 전의 정적</td></tr>
+          <tr><td class="scene">S1</td><td><code>arriving</code></td><td>없음</td><td>종이가 나뭇잎처럼 흔들리며 내려오고, 그 위에 고양이가 식빵 자세로 타고 있습니다.</td><td>고양이가 문서를 배달하는 것이 아니라 문서와 같이 내려온 별자리라는 관계를 보여 줍니다.</td></tr>
+          <tr><td class="scene" rowspan="3">S2</td><td><code>onPaper</code></td><td>표지 귀퉁이를 3번 당깁니다.</td><td>1회: 고양이가 종이와 같이 딸려옵니다. 2회: 앞발로 꾹 눌러 버팁니다. 3회: 비킵니다.</td><td>안 비키는 고양이로 성격을 보여 주고, 읽기 전에 작은 실랑이를 거치게 합니다.</td></tr>
+          <tr><td><code>revealing</code></td><td>없음</td><td>기지개를 켜고 보따리 옆 책상으로 폴짝 뜁니다. 표지가 왼쪽으로 빠지고, 꼬리가 13번째 줄 위에 걸쳤다가 빠집니다.</td><td>공문서와 13번째 줄 이스터에그를 공개합니다.</td></tr>
+          <tr><td><code>revealed</code></td><td>보따리를 누릅니다.</td><td>고양이가 눈을 뜨고 보따리를 앞발로 툭툭 칩니다. 보따리가 흔들리고 원이 퍼집니다.</td><td>다음에 눌러야 할 곳을 동작만으로 알립니다.</td></tr>
+          <tr><td class="scene" rowspan="4">S3</td><td><code>zeroG</code></td><td>없음</td><td>매듭이 풀리고 무중력이 됩니다. 고양이가 주운 물건 6개가 뜨고, 머그와 펜도 살짝 뜹니다.</td><td>무중력은 이 장면에서만 씁니다.</td></tr>
+          <tr><td><code>batting</code></td><td>없음</td><td>고양이가 행운 물품 하나를 앞발로 툭 칩니다.</td><td>오늘의 행운을 고양이가 골랐다는 느낌을 줍니다.</td></tr>
+          <tr><td><code>gravity</code></td><td>없음</td><td>중력이 돌아옵니다. 나머지는 보따리로 돌아가고, 행운 물품은 붙임 칸에 떨어져 착지합니다.</td><td>물건 하나가 문서에 붙습니다.</td></tr>
+          <tr><td><code>placed</code></td><td>없음</td><td>붙임 칸 꼬리표가 타이핑됩니다. 예: "쌍둥이자리 근처에서 주운 빨간 머리끈"</td><td>행운을 설명 대신 출처 한 줄로 보여 줍니다.</td></tr>
+          <tr><td class="scene" rowspan="2">S4</td><td><code>leaving</code></td><td>없음</td><td>고양이가 점으로 흩어지며 떠납니다.</td><td>본론이 끝났다는 신호입니다.</td></tr>
+          <tr><td><code>margin</code></td><td>여백을 눌러 손글씨를 남깁니다.</td><td>여백 레이어가 열립니다.</td><td>본론 밖 이야기가 시작되는 자리입니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>지키는 원칙</h3>
+    <ol class="rules">
+      <li><span><b>고양이는 말하지 않습니다.</b> 성격은 포즈와 동작으로만 보여 줍니다. 말풍선과 대사를 넣지 않습니다. 화면 아래의 작은 안내 문구는 UI 힌트라서 허용합니다.</span></li>
+      <li><span><b>고양이는 부서 직원이 아닙니다.</b> 부서가 내려보내는 공문서를 쓰거나 배달하거나 내용을 알지 못합니다. 순위 경쟁에 끼지 않는 별자리일 뿐입니다.</span></li>
+      <li><span><b>운세는 공문서에 처음부터 인쇄되어 있습니다.</b> 본론 밖은 운세가 아니라 손글씨 레이어입니다.</span></li>
+      <li><span><b>무중력은 보따리 장면에서만 씁니다.</b> 떠오르는 것은 고양이가 주운 물건뿐입니다.</span></li>
+      <li><span><b>앱이 친구 연결을 유도하지 않습니다.</b> "OO에게 물어보기" 같은 버튼을 두지 않습니다.</span></li>
+      <li><span><b>첫 화면은 캐릭터가 중심입니다.</b></span></li>
+      <li><span><b>첫 장은 표지가 덮습니다.</b> 점선의 붙임 칸이 처음부터 보이면 종이를 당기기보다 그 칸을 누르려 합니다.</span></li>
+      <li><span><b>보따리를 열 차례에는 고양이가 보따리를 건드립니다.</b> 가만히 자는 모습이면 다음 행동을 알 수 없습니다.</span></li>
+    </ol>
+    <p class="note">7번과 8번은 사용 중 실제로 헷갈린 지점에서 나온 원칙입니다.</p>
+
+    <h3>검토 후 접은 방향</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>접은 안</th><th>이유</th></tr></thead>
+        <tbody>
+          <tr><td>봉투에서 고양이가 나옴</td><td>고양이를 담는 용기가 하나 더 끼어들어 작위적입니다.</td></tr>
+          <tr><td>고양이가 공문서를 들고 순위를 발표</td><td>회사 직원처럼 보입니다.</td></tr>
+          <tr><td>고양이 도착 후 첫 대사</td><td>불필요합니다.</td></tr>
+          <tr><td>아이템 수령 후 친구 연결 버튼</td><td>억지스럽습니다.</td></tr>
+          <tr><td>공문서 뒤집기, 이면지</td><td>별자리 운세와 어울리지 않고 뒷면은 대조가 약합니다.</td></tr>
+          <tr><td>플래너 속지</td><td>플래너를 안 쓰는 사람은 공감하기 어렵습니다.</td></tr>
+          <tr><td>떨어진 순서로 운세를 정하는 점술 방식</td><td>중력은 행운 물품 하나에만 쓰는 편이 이해하기 쉽습니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="algo">
+    <h2>2. 알고리즘 <small>마름모는 조건 분기, 네모는 동작이나 화면</small></h2>
+
+    <div class="sheet">
+      <div class="cap"><strong>2.1 전체 흐름</strong><span>phase 상태 머신 · 시간은 "움직임 줄이기"가 꺼진 기준</span></div>
+<pre class="mermaid">
+flowchart TD
+  E["empty: 빈 책상"] -->|0.5초| A["arriving: 종이와 고양이가 내려옴"]
+  A -->|낙하 끝| P["onPaper: 표지 위 고양이"]
+  P -->|"당김 3회 완료"| R["revealing: 기지개, 폴짝, 표지 빠짐"]
+  R -->|1.4초| V["revealed: 고양이가 보따리를 툭툭"]
+  V -->|보따리 탭| Z["zeroG: 무중력"]
+  Z -->|2.2초| B["batting: 앞발로 툭"]
+  B -->|0.9초| G["gravity: 중력 복귀"]
+  G -->|행운 물품 착지| L["placed: 꼬리표 타이핑"]
+  L -->|1.8초| X["leaving: 고양이 흩어짐"]
+  X -->|1.4초| M["margin: 손글씨 가능"]
+  M -.->|"다시 보기, 날짜나 별자리 변경"| E
+</pre>
+    </div>
+
+    <div class="sheet">
+      <div class="cap"><strong>2.2 표지 당기기</strong><span>끌기 40px 이상 또는 귀퉁이 탭이 1회로 인정됩니다</span></div>
+<pre class="mermaid">
+flowchart TD
+  S["귀퉁이 탭 또는 종이 끌기"] --> Q{"phase가 onPaper인가?"}
+  Q -->|아니요| N["무시"]
+  Q -->|예| C{"끌기라면 40px 이상인가? (탭은 항상 인정)"}
+  C -->|아니요| Back["종이가 제자리로 돌아감, 횟수 증가 없음"]
+  C -->|예| K["당김 횟수 +1"]
+  K --> W{"몇 번째인가?"}
+  W -->|1회| W1["고양이가 종이와 같이 딸려옴"]
+  W -->|2회| W2["고양이가 앞발로 꾹 눌러 버팀, 종이 탄성 최소"]
+  W -->|3회| W3["revealing으로 전환"]
+</pre>
+    </div>
+
+    <div class="sheet">
+      <div class="cap"><strong>2.3 보따리 물리</strong><span>매 프레임 실행 · 외부 물리 엔진 없이 직접 계산</span></div>
+<pre class="mermaid">
+flowchart TD
+  F["매 프레임"] --> P{"phase"}
+  P -->|zeroG| Z["물건마다 표류 가속(사인파), 감쇠, 이동. 벽에 닿으면 70% 반발"]
+  P -->|batting| BT["행운 물품은 붙임 칸 위 70px 지점으로 스프링 이동. 나머지는 zeroG와 같음"]
+  P -->|gravity| GR{"행운 물품인가?"}
+  GR -->|예| L1["붙임 칸 쪽으로 이동하며 낙하. 닿으면 28% 반발. 속도 140 미만이면 착지"]
+  GR -->|아니요| L2["보따리 쪽으로 모이며 낙하. 도착하면 숨김"]
+  L1 --> D{"착지했나?"}
+  D -->|예| O["placed로 전환"]
+</pre>
+    </div>
+
+    <div class="sheet">
+      <div class="cap"><strong>2.4 하루 운세 만들기</strong><span>같은 날 같은 별자리는 항상 같은 결과</span></div>
+<pre class="mermaid">
+flowchart LR
+  D["날짜"] --> S1["날짜 시드"]
+  S1 --> R["12별자리 순위"]
+  S1 --> Q0["지침 문장 12개를 별자리마다 하나씩 배정"]
+  U["내 별자리"] --> Q["내 지침 문장"]
+  Q0 --> Q
+  D --> S2["날짜와 별자리 시드"]
+  U --> S2
+  S2 --> I["행운 물품 1개"]
+  S2 --> N["물건을 주운 별자리"]
+  S2 --> F["보따리에서 뜨는 물건 6개"]
+</pre>
+    </div>
+    <p class="note">순위는 날짜만으로 정해져서 모두에게 같습니다. 지침 문장은 같은 날에도 별자리마다 다르고, 두 별자리가 같은 문장을 받지 않습니다. 행운 물품과 떠오르는 물건도 내 별자리에 따라 달라집니다. 공문서에서는 1번 머리말에 내 별자리 이름과 오늘 등수를 적고, 2번 순위에는 "12별자리 공통"이라고 적어 개인 내용과 공통 내용을 구분합니다. 데이터는 <code>character/data/fortune.ts</code>의 예시이며, 실제 서비스에서는 이 파일을 API 응답으로 바꿉니다.</p>
+
+    <div class="sheet">
+      <div class="cap"><strong>2.5 손글씨 여백</strong><span>날짜와 별자리별로 이 브라우저에 저장</span></div>
+<pre class="mermaid">
+flowchart TD
+  A["margin phase에 도달"] --> B["여백을 탭"]
+  B --> C["입력창 표시: 최대 40자, 종이 오른쪽 끝이면 왼쪽으로 당겨 배치"]
+  C -->|"Enter 또는 포커스 이탈, 내용 있음"| D["손글씨 저장: 날짜와 별자리별, 이 브라우저"]
+  C -->|"Esc 또는 내용 없음"| E["취소"]
+  D --> F["손글씨를 두 번 누르면 삭제"]
+</pre>
+    </div>
+  </section>
+
+  <section id="scope">
+    <h2>3. 범위와 남은 질문</h2>
+    <div class="cols">
+      <div class="box">
+        <h3>지금 되는 것</h3>
+        <ul class="plain">
+          <li>도착부터 손글씨까지 한 번에 이어지는 한 사람용 경험</li>
+          <li>날짜와 별자리를 바꿔 보는 개발 바</li>
+          <li>표지와 보따리 안내 연출</li>
+          <li>움직임 줄이기 설정 대응: 낙하 흔들림 제거, 무중력 속도 축소, 정지 자세</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>아직 없는 것</h3>
+        <ul class="plain">
+          <li><b>친구와의 공유.</b> 손글씨는 내 브라우저에만 저장됩니다. 컨셉의 핵심인 "친구들이 끄적인 코멘트"를 보려면 서버와 로그인이 필요합니다.</li>
+          <li><b>실제 운세 데이터.</b> 지침, 순위, 행운 물품은 모두 예시입니다.</li>
+          <li><b>실제 일러스트.</b> 고양이, 보따리, 물건은 임시 그림입니다.</li>
+          <li><b>휴대폰 터치 검증.</b> 표지 당기기와 보따리 누르기는 마우스로만 확인했습니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box ask">
+      <h3>팀에서 정할 것</h3>
+      <ol class="plain" style="padding-left:22px">
+        <li>친구의 손글씨는 누구에게, 언제 보이는가. 원칙 5(앱이 연결을 유도하지 않음)를 지키면서 어떻게 공유하는가.</li>
+        <li>같은 날 다시 열었을 때 S1~S4를 건너뛰고 완성된 문서를 바로 보여 줄 것인가.</li>
+        <li>운세 데이터의 출처.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="run">
+    <h2>4. 실행</h2>
+    <pre class="cmd">npm ci
+npm run dev</pre>
+    <p>터미널에 표시된 주소 뒤에 <code>/character/</code>를 붙여 엽니다. 처음 상태로 돌아가려면 시크릿 창으로 열거나, 화면 위 개발 바의 <b>다시 보기</b>를 누릅니다.</p>
+    <p class="seal">관리부서<br>직인</p>
+  </section>
+</main>
