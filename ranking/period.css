@@ -111,7 +111,7 @@
   padding-block: 0 8px;
 }
 #team[data-multi] #friends-title {
-  font-size: clamp(35px, 4vw, 52px);
+  font-size: clamp(32px, 3.5vw, 40px);
 }
 .period-board {
   --axis: 62px;
@@ -161,12 +161,12 @@
   letter-spacing: -0.055em;
 }
 .rank-scale .position {
-  font-size: 30px;
+  font-size: 26px;
   gap: 2px;
 }
 .position small {
-  font-size: 14px;
-  margin-top: 8px;
+  font-size: 13px;
+  margin-top: 5px;
   letter-spacing: -0.04em;
 }
 .day-label {
@@ -177,9 +177,14 @@
 }
 #team .day-label {
   border-radius: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 .day-label time {
-  font-size: 24px;
+  font-size: 21px;
+  font-weight: 850;
+  letter-spacing: -0.045em;
 }
 .day-label b {
   background: var(--lime);
@@ -289,26 +294,23 @@
 }
 @container (min-width:250px) {
   #team .date-notes .member .meta {
-    font-size: 22px;
+    font-size: 20px;
   }
   #team .date-notes .member {
     padding: 16px;
     gap: 8px;
   }
   .date-notes .forecast {
-    font-size: 17px;
+    font-size: 16px;
   }
 }
 @container (max-width:165px) {
   #team .date-notes .member .meta {
-    font-size: 16px;
+    font-size: 17px;
   }
   #team .date-notes .member .me {
     font-size: 10px;
     padding: 1px 4px;
-  }
-  .date-notes .forecast {
-    font-size: 13px;
   }
   .date-notes .advice img {
     width: 16px;
@@ -335,10 +337,7 @@
     width: clamp(62px, 18vw, 96px);
   }
   #team[data-multi] #friends-title {
-    font-size: clamp(20px, 6.3vw, 35px);
-  }
-  #team[data-multi] .date .month-picker > button {
-    font-size: 12px;
+    font-size: clamp(20px, 6.3vw, 32px);
   }
   .period-board {
     --axis: 44px;
@@ -353,7 +352,7 @@
     margin-top: 4px;
   }
   .day-label time {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 
@@ -364,25 +363,28 @@
 #team .date-notes .member {
   text-align: center;
 }
-.date-notes .member .meta b {
-  white-space: nowrap;
-}
 #team .date-notes .member .meta .me {
   padding-inline: 4px;
 }
 [data-compact] .period-board .position {
-  font-size: 23px;
+  font-size: 22px;
 }
 #team [data-compact] .period-board .member .meta {
   font-size: 16px;
 }
 @container (max-width:145px) {
+  .date-notes .forecast {
+    font-size: 13px;
+  }
   #team .date-notes .member .meta {
-    font-size: 15px;
+    font-size: 16px;
   }
   #team .date-notes .member .meta .me {
     font-size: 10px;
     padding: 1px 3px;
+  }
+  #team .date-notes .member:has(.me) {
+    padding-inline: 5px;
   }
   #team .date-notes .member .meta:has(.me) .lucide {
     display: none;

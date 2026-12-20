@@ -128,9 +128,15 @@
   position: relative;
   z-index: 3;
 }
+#friends-title {
+  font-size: clamp(40px, 5vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.065em;
+}
 #team .date .month-picker > button {
-  font-weight: 500;
-  letter-spacing: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
   border-radius: 0;
   padding: 0 4px;
   gap: 2px;
@@ -246,7 +252,28 @@
 .edition .reading-row[data-highlight] {
   --tile: var(--lime);
 }
+.reading-row .forecast {
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  line-height: 1.5;
+}
+.reading-row .member .meta b {
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.edition .member .rank {
+  font-size: clamp(54px, 7vh, 64px);
+  letter-spacing: -0.055em;
+  column-gap: 0.055em;
+}
+.edition .rank small {
+  letter-spacing: -0.02em;
+}
+.edition .forecast mark {
+  text-underline-offset: 2px;
+}
 .edition .forecast {
+  font-size: 16px;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -317,13 +344,21 @@
     min-width: 0;
   }
   #team .member .rank {
-    font-size: 43px;
+    font-size: 36px;
   }
-  #team .member .meta b {
-    font-size: 17px;
+  #team [data-compact] .member .rank {
+    grid-row: 1;
+    font-size: 32px;
+  }
+  #team [data-compact] .member {
+    row-gap: 0;
+    padding-block: 8px;
+  }
+  .edition .forecast {
+    font-size: clamp(14px, 3.8vw, 16px);
   }
   #friends-title {
-    font-size: clamp(21px, 7.15vw, 38px);
+    font-size: clamp(21px, 6.9vw, 34px);
   }
   #team .date .month-picker > button {
     font-size: 13px;
@@ -359,7 +394,7 @@
     width: 26px;
   }
   #team .member .meta b {
-    font-size: 15px;
+    font-size: 16px;
   }
   #team .member .me {
     font-size: 10px;
@@ -373,32 +408,5 @@
   #reader *::before {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-.edition .member .rank {
-  letter-spacing: -0.055em;
-  column-gap: 0.055em;
-}
-.edition .rank small {
-  letter-spacing: -0.02em;
-}
-.edition .forecast mark {
-  text-underline-offset: 2px;
-}
-.edition .forecast {
-  line-height: 1.5;
-}
-.edition .member .meta b {
-  white-space: nowrap;
-}
-@media (max-width: 760px) {
-  #team [data-compact] .member .rank {
-    grid-row: 1;
-    font-size: 36px;
-  }
-  #team [data-compact] .member {
-    row-gap: 0;
-    padding-block: 8px;
   }
 }
