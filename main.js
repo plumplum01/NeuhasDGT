@@ -1,6 +1,5 @@
 import "@fontsource-variable/noto-sans-kr";
 import "./style.css";
-import { calendarStories, validDay } from "./character/edition";
 import {
   createIcons,
   ChevronLeft,
@@ -45,16 +44,6 @@ let first = weekStart(new Date()),
   origin,
   editing;
 const enabled = new Set(Object.keys(categories));
-// Show the newspaper overlay only when entering through the team view.
-const issueDay = new URLSearchParams(location.search).get("times");
-const stories = validDay(issueDay) ? calendarStories(issueDay) : [];
-if (stories.length) {
-  first = new Date(issueDay + "T12:00");
-  count = innerWidth < 700 ? 1 : 3;
-  $("#view").value = String(count);
-  $(".fortune-link").href = "./character/?day=" + issueDay;
-  $(".fortune-link").lastChild.textContent = "뉴하스 타임즈";
-}
 function element(parent, tag, label = "", className = "") {
   const node = document.createElement(tag);
   node.className = className;
@@ -162,7 +151,6 @@ function draw() {
         edit(null, key, Math.floor((e.offsetY / hourHeight) * 2) * 30);
     };
     const items = events
-      .concat(stories)
       .filter((e) => e.date === key && enabled.has(e.category))
       .sort((a, b) => a.start.localeCompare(b.start));
     // Give simultaneous events separate lanes within each connected group.
@@ -186,11 +174,7 @@ function draw() {
       element(card, "small", item.start + " – " + item.end);
       card.title =
         item.title + " " + item.start + " – " + item.end + " " + item.memo;
-      if (stories.includes(item)) {
-        card.dataset.story = item.story;
-        card.onclick = () =>
-          location.assign("./character/?day=" + key + "&event=" + item.story);
-      } else card.onclick = () => edit(item);
+      card.onclick = () => edit(item);
       group.push(card);
       group.forEach((c, index) => {
         c.style.left = "calc(" + (100 * index) / group.length + "% + 3px)";
@@ -279,4 +263,4 @@ $("#remove").onclick = () => {
 };
 new ResizeObserver(draw).observe(grid);
 draw();
-grid.scrollTop = (stories.length ? 11.7 : 6.75) * hourHeight;
+grid.scrollTop = 6.75 * hourHeight;

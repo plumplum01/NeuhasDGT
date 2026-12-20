@@ -9,24 +9,20 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource-variable/noto-sans-kr": "^5.3.2",
+    "@fontsource/nanum-myeongjo": "^5.3.1",
     "@fontsource/nanum-pen-script": "^5.3.1",
-    "@radix-ui/react-progress": "^1.2.4",
-    "@radix-ui/react-slot": "^1.5.3",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
+    "framer-motion": "^15.0.3",
     "lucide": "^1.91.0",
-    "lucide-react": "^1.92.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.3"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
-    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "prettier": "^3.10.2",
-    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
     "vite": "^7.3.8"
   }
 }
