@@ -12,10 +12,8 @@ import {
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
-  ChartNoAxesColumn,
   Volume2,
   VolumeX,
-  List,
 } from "lucide-react";
 import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/noto-sans-kr";
@@ -24,7 +22,13 @@ import "../character/style.css";
 import "../character/poster.css";
 import "./ranking.css";
 import "./period.css";
-import { PeriodBoard, PeriodSlider, periodName, week } from "./period";
+import {
+  PeriodBoard,
+  PeriodSlider,
+  initialPeriod,
+  monthLabel,
+  week,
+} from "./period";
 import { Button } from "../character/components/ui/button";
 import { Masthead } from "../character/components/masthead";
 import { HattoEditor } from "../character/components/art";
@@ -55,14 +59,10 @@ function App() {
   const [muted, setMuted] = useState(press.muted);
   const [override, setSign] = useState(savedSign);
   const sign = override ?? press.memberSign;
-  const [compact, setCompact] = useState(false);
   const [detail, setDetail] = useState<{ day: number; result: Reading } | null>(
     null,
   );
-  const [count, setCount] = useState(() => {
-    const n = Number(new URLSearchParams(location.search).get("days"));
-    return Number.isInteger(n) && n >= 1 && n <= week ? n : 1;
-  });
+  const [count, setCount] = useState(initialPeriod);
   useEffect(() => {
     const url = new URL(location.href);
     if (count === 1) url.searchParams.delete("days");
@@ -102,7 +102,7 @@ function App() {
   }
   function talk() {
     const replies = [
-      signs[sign][0] + "는 " + selected.rank + "위야. " + selected.forecast,
+      signs[sign][0] + "는 " + selected.rank + "위야.",
       selected.advice,
     ];
     const i = talkIndex.current++ % replies.length;
@@ -167,7 +167,7 @@ function App() {
   function renderNotes(d: number) {
     return press.rows(d).map((result) => (
       <FortuneTile
-        key={result.sign + "-" + compact + "-" + (d >= start && d <= end)}
+        key={result.sign + "-" + (d >= start && d <= end)}
         result={result}
         highlighted={result.sign === sign}
         onKeyDown={single ? (e) => move(e, result.rank) : undefined}
@@ -228,21 +228,18 @@ function App() {
           >
             <ChevronLeft />내 운세
           </button>
-          <PeriodSlider count={count} change={setCount} />
-          <div className="view-actions">
-            <button
-              className="small"
-              aria-pressed={compact}
-              onClick={() => setCompact(!compact)}
-            >
-              {compact ? <List /> : <ChartNoAxesColumn />}
-              {compact ? "운세 요약 보기" : "순위만 보기"}
-            </button>
-            <button className="small" onClick={() => pageTo(now)}>
-              <CalendarCheck />
-              오늘
-            </button>
-          </div>
+          <PeriodSlider
+            count={count}
+            isToday={isToday}
+            change={(next) => {
+              setCount(next);
+              if (next === 1) pageTo(now);
+            }}
+          />
+          <button className="small today-link" onClick={() => pageTo(now)}>
+            <CalendarCheck />
+            오늘로 이동
+          </button>
         </div>
         <div className="feature">
           <div className="friends-intro">
@@ -256,7 +253,7 @@ function App() {
             <div className="friends-heading">
               <div className="date">
                 <button
-                  aria-label="이전 날짜"
+                  aria-label={single ? "전날" : "이전 " + count + "일"}
                   disabled={start === earliest}
                   onClick={() =>
                     pageTo(Math.max(earliest + count - 1, end - count))
@@ -268,10 +265,10 @@ function App() {
                   day={day}
                   today={now}
                   go={pageTo}
-                  range={single ? undefined : periodName(start, end)}
+                  range={single ? undefined : monthLabel(start, end)}
                 />
                 <button
-                  aria-label="다음 날짜"
+                  aria-label={single ? "다음 날" : "다음 " + count + "일"}
                   disabled={end === now}
                   onClick={() => pageTo(end + count)}
                 >
@@ -291,7 +288,7 @@ function App() {
               </div>
             </div>
           </div>
-          <div className="notes" data-compact={compact || undefined}>
+          <div className="notes">
             {single ? (
               <DayPages key={pageKey} day={day} today={now} go={go}>
                 {renderNotes}

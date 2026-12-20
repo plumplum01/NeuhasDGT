@@ -26,34 +26,31 @@ test("twelve independent paper readings, inline advice, keyboard and detail", as
   await expect(opened).toHaveCount(2);
   await opened.first().getByText("크게 보기").click();
   await expect(p.locator("dialog")).toContainText("1위");
-  await expect(p.locator("dialog")).toContainText(
-    await cards.first().locator(".forecast").textContent(),
-  );
+  // The character view supplies a special first edition for the three demo members.
+  const headline = "당신의 한마디가 모두의 동의를 얻는 날이에요.";
+  await expect(p.locator("dialog h2")).toHaveText(headline);
   await p.keyboard.press("Escape");
   await expect(opened.first().getByText("크게 보기")).toBeFocused();
   await p.keyboard.press("Escape");
   await expect(cards.first()).toBeFocused();
   await cards.nth(1).press("Space");
   await expect(opened).toHaveCount(0);
-  await p.getByText("순위만 보기").click();
-  await expect(cards.first()).toBeInViewport();
-  await expect(cards.last()).toBeInViewport();
-  await expect(cards.first().locator(".forecast")).toBeHidden();
-  await p.getByText("운세 요약 보기").click();
-  await expect(cards.first().locator(".forecast")).toBeVisible();
+  await expect(cards.locator(".forecast")).toHaveCount(0);
+  await expect(cards.first()).not.toContainText(headline);
+  await checkRanks(cards.locator(".rank"));
 });
 test("date navigation, picker, horizontal wheel, mouse drag and today", async ({
   page: p,
 }) => {
   const check = async (label) =>
     expect(date(p)).toHaveAttribute("aria-label", label);
-  await p.getByLabel("이전 날짜").click();
+  await p.getByLabel("전날").click();
   await check("2026년 12월 1일 화요일");
   await p.getByLabel("날짜 선택").click();
   await p.getByLabel("이전 달").click();
   await p.getByLabel("2026년 11월 11일 수요일").click();
   await check("2026년 11월 11일 수요일");
-  await p.getByRole("button", { name: "오늘", exact: true }).click();
+  await p.getByRole("button", { name: "오늘로 이동", exact: true }).click();
   await check("2026년 12월 2일 수요일");
   await p.mouse.move(480, 340);
   await p.mouse.wheel(-620, 0);
@@ -65,7 +62,7 @@ test("date navigation, picker, horizontal wheel, mouse drag and today", async ({
   await check("2026년 11월 30일 월요일");
   await expect(date(p).locator(".advice:visible")).toHaveCount(0);
   await expect(p.locator("dialog")).toHaveCount(0);
-  await p.getByLabel("다음 날짜").click();
+  await p.getByLabel("다음 날").click();
   await check("2026년 12월 1일 화요일");
   await expect(p.locator(".day-pages")).toBeInViewport();
 });
@@ -97,14 +94,16 @@ test("highlight setting, keyboard and untouched records", async ({
   });
   await p.reload();
   await expect(p.locator(".sign-picker>button")).toHaveText("사자자리");
-  await p.locator(".sign-picker>button").click();
+  await p.getByRole("button", { name: /내 별자리 설정/ }).click();
+  await expect(p.locator(".sign-picker strong")).toHaveText("내 별자리 설정");
   await p.locator(".signs button").first().click();
   await p.reload();
   await expect(p.locator(".sign-picker>button")).toHaveText("양자리");
+  await expect(date(p).locator(".me")).toHaveText("나");
   await expect(p.locator(current + " [data-highlight]")).toContainText(
     "양자리",
   );
-  await p.getByLabel("이전 날짜").click();
+  await p.getByLabel("전날").click();
   await notes(p).first().focus();
   await p.keyboard.press("ArrowRight");
   await p.keyboard.press("Enter");
@@ -151,10 +150,13 @@ test("saved edition overrides the demo without changing its stored content", asy
     record,
   );
   await p.reload();
-  await p.getByText(rows[0].forecast, { exact: true }).click();
+  await expect(date(p)).not.toContainText(rows[0].forecast);
+  await notes(p).first().click();
   await expect(date(p).locator(".advice:visible")).toContainText(
     rows[0].advice,
   );
+  await date(p).getByRole("button", { name: "크게 보기" }).click();
+  await expect(p.locator("dialog")).toContainText(rows[0].forecast);
   expect(
     await p.evaluate(() => localStorage.getItem("neuhas.times.demo.v1")),
   ).toBe(record);
@@ -163,21 +165,34 @@ test("saved edition overrides the demo without changing its stored content", asy
 const days = (p) => p.locator(".date-notes:not([inert])");
 const slider = (p) => p.getByRole("slider", { name: "표시 일수" });
 
-test("Drag and keyboard set all seven periods, preserving the end date", async ({
+async function checkRanks(ranks) {
+  const larger = await ranks.evaluateAll((els) =>
+    els.map(
+      (el) =>
+        parseFloat(getComputedStyle(el).fontSize) -
+        parseFloat(getComputedStyle(el.querySelector("small")).fontSize),
+    ),
+  );
+  expect(larger).toHaveLength(12);
+  expect(larger.slice(0, 3).every((n) => n > 0)).toBe(true);
+  expect(larger.slice(3)).toEqual(Array(9).fill(0));
+}
+
+test("Drag and keyboard switch between today, three and seven days", async ({
   page: p,
 }) => {
   const bar = slider(p);
-  await expect(bar).toHaveValue("1");
+  await expect(bar).toHaveAttribute("aria-valuetext", "오늘");
   const rect = await bar.boundingBox();
-  await p.mouse.move(rect.x + 16, rect.y + 18);
+  await p.mouse.move(rect.x + 25, rect.y + 20);
   await p.mouse.down();
-  for (let i = 2; i <= 7; i++) {
+  for (const count of [3, 7]) {
     await p.mouse.move(
-      rect.x + 16 + ((rect.width - 32) * (i - 1)) / 6,
-      rect.y + 18,
+      rect.x + (count === 3 ? rect.width / 2 : rect.width - 25),
+      rect.y + 20,
     );
-    await expect(bar).toHaveValue(String(i));
-    await expect(days(p)).toHaveCount(i);
+    await expect(bar).toHaveAttribute("aria-valuetext", count + "일");
+    await expect(days(p)).toHaveCount(count);
     await expect(days(p).last().locator("time")).toHaveAttribute(
       "datetime",
       "2026-12-02",
@@ -192,7 +207,7 @@ test("Drag and keyboard set all seven periods, preserving the end date", async (
   await p.reload();
   await expect(days(p)).toHaveCount(7);
   await bar.press("ArrowLeft");
-  await expect(days(p)).toHaveCount(6);
+  await expect(days(p)).toHaveCount(3);
   await bar.press("Home");
   await expect(notes(p)).toHaveCount(12);
   await bar.press("End");
@@ -202,13 +217,16 @@ test("Drag and keyboard set all seven periods, preserving the end date", async (
     "aria-label",
     "2026년 11월 27일 금요일",
   );
-  await expect(bar).toHaveValue("1");
+  await expect(bar).toHaveAttribute("aria-valuetext", "1일");
+  await bar.press("End");
+  await bar.press("Home");
+  await expect(date(p)).toHaveAttribute("aria-label", "2026년 12월 2일 수요일");
 });
 
 test("Week aligns all twelve ranks even after advice expands, and the detail uses its own date", async ({
   page: p,
 }) => {
-  await p.getByRole("button", { name: "일주일 보기" }).click();
+  await slider(p).press("End");
   const board = p.locator(".period-board");
   const checkRows = async () => {
     const aligned = await board.evaluate((el) => {
@@ -244,7 +262,9 @@ test("Week aligns all twelve ranks even after advice expands, and the detail use
   await first.getByRole("button", { name: "크게 보기" }).click();
   await expect(p.locator("dialog")).toContainText("11월 26일");
   await p.keyboard.press("Escape");
-  await p.getByText("순위만 보기").click();
+  await expect(board.locator(".rank-scale .day-label")).toBeEmpty();
+  await checkRanks(board.locator(".position"));
+  await expect(days(p).locator(".me")).toHaveText(Array(7).fill("나"));
   await checkRows();
   await expect(first.locator(".forecast").first()).toBeHidden();
   await first.locator(".member").first().press("ArrowRight");
@@ -258,12 +278,12 @@ test("Week navigation across months, horizontal gestures and sticky mobile rank 
   page: p,
 }) => {
   await slider(p).press("End");
-  await p.getByLabel("이전 날짜").click();
+  await p.getByLabel("이전 7일").click();
   await expect(days(p).first().locator("time")).toHaveAttribute(
     "datetime",
     "2026-11-19",
   );
-  await p.getByRole("button", { name: "오늘", exact: true }).click();
+  await p.getByRole("button", { name: "오늘로 이동", exact: true }).click();
   await expect(days(p).first().locator("time")).toHaveAttribute(
     "datetime",
     "2026-11-26",
@@ -308,7 +328,31 @@ test("Today restores the last column and top rank after browsing inside a narrow
     el.scrollTop = el.scrollHeight;
   });
   await expect(today.locator("time")).not.toBeInViewport();
-  await p.getByRole("button", { name: "오늘", exact: true }).click();
+  await p.getByRole("button", { name: "오늘로 이동", exact: true }).click();
   await expect(today.locator(".member").first()).toBeInViewport({ ratio: 0.9 });
   await expect(board.locator(".position").first()).toBeInViewport();
+});
+
+test("Three days show only days and weekdays under a shared month heading", async ({
+  page: p,
+}) => {
+  await slider(p).click();
+  await expect(days(p)).toHaveCount(3);
+  await expect(p.locator(".month-picker > button")).toHaveText(
+    "2026년 11월 – 12월",
+  );
+  await expect(days(p).locator("time")).toHaveText(["30", "1", "2"]);
+  await expect(days(p).locator(".day-label span")).toHaveText([
+    "월",
+    "화",
+    "수",
+  ]);
+  await expect(days(p).locator(".forecast")).toHaveCount(0);
+  await p.goto("/?days=3&times=2026-01-01");
+  await expect(p.locator(".month-picker > button")).toHaveText(
+    "2025년 12월 – 2026년 1월",
+  );
+  await expect(days(p).locator("time")).toHaveText(["30", "31", "1"]);
+  await p.getByLabel("이전 3일").click();
+  await expect(p.locator(".month-picker > button")).toHaveText("2025년 12월");
 });

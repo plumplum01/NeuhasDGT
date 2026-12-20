@@ -80,7 +80,7 @@ export function SignPicker({
 }) {
   return (
     <Popup
-      label={"강조할 별자리 선택, " + signs[sign][0]}
+      label={"내 별자리 설정, " + signs[sign][0]}
       kind="sign-picker"
       trigger={
         <>
@@ -91,7 +91,7 @@ export function SignPicker({
     >
       {(close) => (
         <>
-          <strong>강조할 별자리</strong>
+          <strong>내 별자리 설정</strong>
           <div className="signs">
             {signs.map(([name, range], i) => (
               <button
@@ -173,8 +173,15 @@ export function MonthPicker({
   return (
     <Popup
       kind="month-picker"
-      label={"날짜 선택, " + monthName(day)}
-      trigger={range ?? dayName(day)}
+      label={"날짜 선택, " + (range ?? dayName(day))}
+      trigger={
+        range ??
+        monthName(day) +
+          " · " +
+          parts(day).getUTCDate() +
+          " " +
+          weekdays[weekday(day)]
+      }
     >
       {(close) => (
         <Month

@@ -23,16 +23,10 @@ export function FortuneTile({
   onOpen,
   onDetail,
 }: FortuneTileProps) {
-  const { rank, sign, forecast, advice } = result;
+  const { rank, sign, advice } = result;
   const [open, setOpen] = useState(false);
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
-  const phrase =
-    ("phrase" in result &&
-      typeof result.phrase === "string" &&
-      result.phrase) ||
-    forecast.split(" ").slice(0, 2).join(" ");
-  const start = highlighted ? forecast.indexOf(phrase) : -1;
   return (
     <article
       className="reading-row"
@@ -49,16 +43,13 @@ export function FortuneTile({
         ref={trigger}
         className="member fortune"
         data-rank={rank}
+        data-top={rank <= 3 || undefined}
         aria-label={
-          date === undefined
-            ? undefined
-            : dayName(date) +
-              " " +
-              rank +
-              "위 " +
-              signs[sign][0] +
-              " " +
-              forecast
+          (date === undefined ? "" : dayName(date) + " ") +
+          rank +
+          "위 " +
+          signs[sign][0] +
+          (highlighted ? " 나" : "")
         }
         aria-expanded={open}
         aria-controls={id}
@@ -81,19 +72,8 @@ export function FortuneTile({
             <small>위</small>
           </span>
           <b>{signs[sign][0]}</b>
-          {highlighted && <span className="tag me">선택</span>}
+          {highlighted && <span className="tag me">나</span>}
           <ChevronRight size={16} />
-        </span>
-        <span className="forecast">
-          {start < 0 ? (
-            forecast
-          ) : (
-            <>
-              {forecast.slice(0, start)}
-              <mark>{phrase}</mark>
-              {forecast.slice(start + phrase.length)}
-            </>
-          )}
         </span>
       </button>
       <div className="advice" id={id} hidden={!open}>

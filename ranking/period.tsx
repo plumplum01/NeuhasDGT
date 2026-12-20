@@ -7,50 +7,63 @@ import {
   type ReactNode,
 } from "react";
 import { dateKey, parts, weekday } from "../calendar";
-import { dayName, weekdays } from "./controls";
+import { dayName, monthName, weekdays } from "./controls";
 import { earliest } from "./editions";
 
 export const week = 7;
-const label = (count: number) => (count === week ? "1주" : count + "일");
+const periods = [1, 3, week] as const;
+export type Period = (typeof periods)[number];
+
+export function initialPeriod(): Period {
+  const days = Number(new URLSearchParams(location.search).get("days"));
+  // Keep older 2–6 day links usable by choosing the nearest supported view.
+  if (!Number.isInteger(days) || days < 2 || days > week) return 1;
+  return days < 5 ? 3 : week;
+}
 
 export function PeriodSlider({
   count,
+  isToday,
   change,
 }: {
-  count: number;
-  change: (n: number) => void;
+  count: Period;
+  isToday: boolean;
+  change: (n: Period) => void;
 }) {
+  const step = periods.indexOf(count);
+  const labels = [count === 1 && !isToday ? "1일" : "오늘", "3일", "7일"];
   return (
-    <div className="period">
-      <button
-        aria-label="하루 보기"
-        aria-pressed={count === 1}
-        onClick={() => change(1)}
-      >
-        1일
-      </button>
-      <div className="rail" style={{ "--step": count - 1 } as CSSProperties}>
-        <input
-          type="range"
-          aria-label="표시 일수"
-          aria-valuetext={count === week ? "1주, 7일" : label(count)}
-          min={1}
-          max={week}
-          step={1}
-          value={count}
-          onChange={(e) => change(e.currentTarget.valueAsNumber)}
-        />
-        <span aria-hidden="true">{count}</span>
-      </div>
-      <button
-        aria-label="일주일 보기"
-        aria-pressed={count === week}
-        onClick={() => change(week)}
-      >
-        1주
-      </button>
+    <div className="period" style={{ "--step": step } as CSSProperties}>
+      <input
+        type="range"
+        aria-label="표시 일수"
+        aria-valuetext={labels[step]}
+        min={0}
+        max={periods.length - 1}
+        step={1}
+        value={step}
+        onChange={(e) => change(periods[e.currentTarget.valueAsNumber])}
+      />
+      {labels.map((label) => (
+        <span key={label} aria-hidden="true">
+          {label}
+        </span>
+      ))}
+      <span className="thumb" aria-hidden="true">
+        {labels[step]}
+      </span>
     </div>
   );
+}
+
+export function monthLabel(start: number, end: number) {
+  const a = parts(start),
+    b = parts(end);
+  if (a.getUTCFullYear() !== b.getUTCFullYear())
+    return monthName(start) + " – " + monthName(end);
+  if (a.getUTCMonth() !== b.getUTCMonth())
+    return monthName(start) + " – " + (b.getUTCMonth() + 1) + "월";
+  return monthName(start);
 }
 
 export function periodName(start: number, end: number) {
@@ -261,9 +274,9 @@ export function PeriodBoard({
     >
       <div className="period-strip">
         <div className="rank-scale" ref={axis}>
-          <span className="day-label">순위</span>
+          <span className="day-label" aria-hidden="true" />
           {Array.from({ length: 12 }, (_, i) => (
-            <span className="position" key={i}>
+            <span className="position" data-top={i < 3 || undefined} key={i}>
               {i + 1}
               <small>위</small>
             </span>
@@ -283,11 +296,8 @@ export function PeriodBoard({
               aria-label={dayName(d) + " 하루 보기"}
               onClick={() => openDay(d)}
             >
-              <time dateTime={dateKey(d)}>
-                {parts(d).getUTCMonth() + 1}.{parts(d).getUTCDate()}
-              </time>
+              <time dateTime={dateKey(d)}>{parts(d).getUTCDate()}</time>
               <span>{weekdays[weekday(d)]}</span>
-              {d === today && <b>오늘</b>}
             </button>
             {children(d)}
           </section>

@@ -4,104 +4,87 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
 }
-.view-actions,
-.period {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.view-actions {
+.today-link {
   justify-self: end;
 }
 .period {
-  gap: 6px;
-}
-#team .period button {
-  margin: 0;
-  padding: 6px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-.period button:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.rail {
-  width: 180px;
-  height: 36px;
+  --thumb: 50px;
+  width: 210px;
+  height: 40px;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-#team .rail input {
+.period::before {
+  content: "";
+  position: absolute;
+  inset-inline: 10px;
+  height: 2px;
+  background: var(--ink);
+}
+#team .period input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
   min-height: 0;
   padding: 0;
   border: 0;
   appearance: none;
-  display: block;
   width: 100%;
   height: 100%;
   margin: 0;
-  background: linear-gradient(var(--ink), var(--ink)) center/ calc(100% - 32px)
-    3px no-repeat;
+  background: transparent;
   cursor: ew-resize;
 }
-.rail input::-webkit-slider-thumb {
+.period input::-webkit-slider-thumb {
   appearance: none;
-  width: 32px;
-  height: 30px;
+  width: var(--thumb);
+  height: 38px;
   background: transparent;
 }
-.rail input::-moz-range-thumb {
-  width: 32px;
-  height: 30px;
+.period input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 38px;
   border: none;
   background: transparent;
 }
-.rail span {
-  position: absolute;
-  left: calc((100% - 32px) * var(--step) / 6);
-  top: 4px;
-  pointer-events: none;
+.period span {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 28px;
+  width: var(--thumb);
+  height: 30px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  background: var(--paper);
+  pointer-events: none;
+}
+.period .thumb {
+  position: absolute;
+  left: calc((100% - var(--thumb)) * var(--step) / 2);
   background: var(--lime);
   clip-path: var(--cut-b);
-  rotate: -4deg;
+  rotate: -3deg;
   font-weight: 900;
-  font-size: 14px;
-  letter-spacing: -0.05em;
-  transition: scale 0.15s var(--ease);
+  transition:
+    left 160ms var(--ease),
+    scale 140ms var(--ease);
 }
-.rail:before {
-  content: "";
-  position: absolute;
-  inset: 14px 15px;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ink) 0 2px,
-    transparent 2px calc(100% / 6)
-  );
+.period:hover .thumb,
+.period:focus-within .thumb {
+  scale: 1.06;
 }
-.rail:hover span,
-.rail:focus-within span {
-  scale: 1.08;
-}
-.rail input:active + span {
+.period:active .thumb {
+  transition: scale 120ms var(--ease);
   scale: 0.97;
-  rotate: 0deg;
 }
 #team[data-multi] {
   width: min(100% - 56px, 1250px);
 }
-#team[data-multi="2"],
 #team[data-multi="3"] {
   max-width: 860px;
-}
-#team[data-multi="4"] {
-  max-width: 1040px;
 }
 #team[data-multi] .art {
   width: 102px;
@@ -117,7 +100,10 @@
   --axis: 62px;
   --label: 52px;
   --column: 170px;
-  height: calc(100dvh - 290px);
+  --board-height: calc(100dvh - 290px);
+  --min-note: 38px;
+  --gutter: 3px;
+  height: var(--board-height);
   min-height: 380px;
   overflow: auto;
   scrollbar-width: thin;
@@ -161,13 +147,22 @@
   letter-spacing: -0.055em;
 }
 .rank-scale .position {
+  font-size: 14px;
+  gap: 1px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.rank-scale .position[data-top] {
   font-size: 26px;
-  gap: 2px;
+  font-weight: 900;
+  letter-spacing: -0.055em;
 }
 .position small {
-  font-size: 13px;
+  font-size: 1em;
+}
+.position[data-top] small {
+  font-size: 14px;
   margin-top: 5px;
-  letter-spacing: -0.04em;
 }
 .day-label {
   position: sticky;
@@ -186,13 +181,6 @@
   font-weight: 850;
   letter-spacing: -0.045em;
 }
-.day-label b {
-  background: var(--lime);
-  padding: 1px 6px;
-  rotate: -4deg;
-  clip-path: var(--cut-b);
-  font-size: 12px;
-}
 .day-label:hover time,
 .day-label[aria-current] time {
   text-decoration: underline 3px var(--red);
@@ -206,7 +194,7 @@
   container-type: inline-size;
 }
 .date-notes .reading-row:nth-child(n) {
-  margin: 5px;
+  margin: var(--gutter) 5px;
   display: flex;
   flex-direction: column;
   --tile: var(--tan);
@@ -245,9 +233,13 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding: 12px 8px;
-  gap: 4px;
-  min-height: 94px;
+  padding: 6px;
+  min-height: clamp(
+    var(--min-note),
+    calc((var(--board-height) - var(--label)) / 12 - 2 * var(--gutter)),
+    54px
+  );
+  text-align: center;
 }
 #team .date-notes .member .meta {
   display: flex;
@@ -263,19 +255,12 @@
 }
 #team .date-notes .member .meta .me {
   margin: 0;
+  padding-inline: 4px;
   font-size: 11px;
 }
 .date-notes .member .lucide {
   width: 14px;
   height: 14px;
-}
-.date-notes .forecast {
-  font-size: 14px;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.date-notes .forecast mark {
-  text-decoration: none;
 }
 .date-notes .advice {
   padding: 8px;
@@ -285,23 +270,9 @@
   gap: 5px;
   overflow-wrap: anywhere;
 }
-#team [data-compact] .date-notes .member {
-  min-height: 38px;
-  padding: 6px;
-}
-[data-compact] .date-notes .reading-row:nth-child(n) {
-  margin-block: 3px;
-}
 @container (min-width:250px) {
   #team .date-notes .member .meta {
     font-size: 20px;
-  }
-  #team .date-notes .member {
-    padding: 16px;
-    gap: 8px;
-  }
-  .date-notes .forecast {
-    font-size: 16px;
   }
 }
 @container (max-width:165px) {
@@ -316,6 +287,20 @@
     width: 16px;
   }
 }
+@media (min-width: 761px) and (max-height: 870px) {
+  .period-board {
+    --label: 44px;
+    --min-note: 32px;
+    --gutter: 2px;
+  }
+  #team .date-notes .member {
+    padding-block: 3px;
+    line-height: 1.2;
+  }
+  .rank-scale .position {
+    line-height: 1.2;
+  }
+}
 @media (max-width: 760px) {
   #team.almanac > .heading {
     grid-template-columns: 1fr auto;
@@ -326,7 +311,7 @@
     grid-column: 1/-1;
     justify-self: center;
   }
-  .view-actions {
+  .today-link {
     grid-row: 1;
     grid-column: 2;
   }
@@ -342,13 +327,13 @@
   .period-board {
     --axis: 44px;
     --label: 44px;
-    height: calc(100dvh - 258px);
+    --board-height: calc(100dvh - 258px);
   }
-  .rank-scale .position {
+  .rank-scale .position[data-top] {
     font-size: 22px;
   }
-  .position small {
-    font-size: 12px;
+  .position[data-top] small {
+    font-size: 13px;
     margin-top: 4px;
   }
   .day-label time {
@@ -356,26 +341,11 @@
   }
 }
 
-#team .rail input:focus-visible {
+#team .period input:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-#team .date-notes .member {
-  text-align: center;
-}
-#team .date-notes .member .meta .me {
-  padding-inline: 4px;
-}
-[data-compact] .period-board .position {
-  font-size: 22px;
-}
-#team [data-compact] .period-board .member .meta {
-  font-size: 16px;
-}
 @container (max-width:145px) {
-  .date-notes .forecast {
-    font-size: 13px;
-  }
   #team .date-notes .member .meta {
     font-size: 16px;
   }

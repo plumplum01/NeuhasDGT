@@ -252,11 +252,6 @@
 .edition .reading-row[data-highlight] {
   --tile: var(--lime);
 }
-.reading-row .forecast {
-  font-weight: 550;
-  letter-spacing: -0.025em;
-  line-height: 1.5;
-}
 .reading-row .member .meta b {
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -269,13 +264,14 @@
 .edition .rank small {
   letter-spacing: -0.02em;
 }
-.edition .forecast mark {
-  text-underline-offset: 2px;
-}
-.edition .forecast {
+#team .edition .member:not([data-top]) .rank {
   font-size: 16px;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.edition .member:not([data-top]) .rank small {
+  font-size: 1em;
 }
 .edition .advice {
   padding-top: 12px;
@@ -295,19 +291,12 @@
 .edition .reading-row:has(.member:focus-visible) {
   rotate: 0deg;
 }
-[data-compact] .forecast {
-  display: none;
-}
 @media (min-width: 761px) {
-  #team [data-compact] .member .rank {
-    flex-basis: auto;
-    font-size: 42px;
+  #team .edition .member {
+    padding: 16px 8px 20px;
   }
-  #team [data-compact] .member {
-    padding: 18px 8px;
-  }
-  #team [data-compact] .member .meta {
-    font-size: 18px;
+  .edition .member .meta {
+    row-gap: 5px;
   }
 }
 @media (max-width: 760px) {
@@ -343,19 +332,13 @@
   #team .mini button {
     min-width: 0;
   }
-  #team .member .rank {
-    font-size: 36px;
-  }
-  #team [data-compact] .member .rank {
+  #team .edition .member .rank {
     grid-row: 1;
-    font-size: 32px;
+    font-size: 34px;
   }
-  #team [data-compact] .member {
+  #team .edition .member {
+    min-height: 52px;
     row-gap: 0;
-    padding-block: 8px;
-  }
-  .edition .forecast {
-    font-size: clamp(14px, 3.8vw, 16px);
   }
   #friends-title {
     font-size: clamp(21px, 6.9vw, 34px);
