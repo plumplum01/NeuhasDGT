@@ -44,14 +44,12 @@ export function PeriodSlider({
         value={step}
         onChange={(e) => change(periods[e.currentTarget.valueAsNumber])}
       />
+      <span className="thumb" aria-hidden="true" />
       {labels.map((label) => (
         <span key={label} aria-hidden="true">
           {label}
         </span>
       ))}
-      <span className="thumb" aria-hidden="true">
-        {labels[step]}
-      </span>
     </div>
   );
 }

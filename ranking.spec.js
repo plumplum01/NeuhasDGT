@@ -356,3 +356,60 @@ test("Three days show only days and weekdays under a shared month heading", asyn
   await p.getByLabel("이전 3일").click();
   await expect(p.locator(".month-picker > button")).toHaveText("2025년 12월");
 });
+
+test("Desktop frame and rank positions stay fixed across periods and advice", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.evaluate(() => document.fonts.ready);
+  const frame = () =>
+    p.evaluate(() =>
+      [
+        ".heading > button",
+        ".period",
+        ".today-link",
+        ".art",
+        "#friends-title",
+        ".date > button:last-child",
+        ".notes",
+        "footer",
+      ].map((selector) => {
+        const { left, top, width, height } = document
+          .querySelector(selector)
+          .getBoundingClientRect();
+        return [left, top, width, height].map(Math.round);
+      }),
+    );
+  const baseline = await frame();
+  for (const count of [1, 3, 7]) {
+    if (count > 1) await slider(p).press("ArrowRight");
+    const column = count === 1 ? date(p) : days(p).first();
+    const cards = column.locator(".member");
+    await expect(cards).toHaveCount(12);
+    await expect(cards.last()).toBeInViewport({ ratio: 0.99 });
+    expect(await frame()).toEqual(baseline);
+    const positions = () =>
+      cards.evaluateAll((els) =>
+        els.map((el) => {
+          const { left, top, width, height } = el.getBoundingClientRect();
+          return [left, top, width, height].map(Math.round);
+        }),
+      );
+    const initial = await positions();
+    for (const card of [cards.first(), cards.last()]) {
+      await card.click();
+      const advice = column.locator(".advice:visible");
+      await expect(advice).toBeInViewport({ ratio: 0.98 });
+      expect(await positions()).toEqual(initial);
+      expect(await frame()).toEqual(baseline);
+      await card.press("Escape");
+      await expect(advice).toHaveCount(0);
+    }
+  }
+  await p.getByLabel("이전 7일").click();
+  await expect(p.locator(".month-picker > button")).toHaveText("2026년 11월");
+  expect(await frame()).toEqual(baseline);
+  await p.getByLabel("하또와 대화하기").click();
+  await expect(p.locator("#speech")).toBeVisible();
+  expect(await frame()).toEqual(baseline);
+});

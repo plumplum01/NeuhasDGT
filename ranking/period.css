@@ -1,4 +1,4 @@
-/* Keep the thumb stationary under the pointer as the paper board widens. */
+/* The three labels stay still. Only the paper behind them slides. */
 #team.almanac > .heading {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -9,7 +9,8 @@
 }
 .period {
   --thumb: 50px;
-  width: 210px;
+  --stride: 80px;
+  width: calc(2 * var(--stride) + var(--thumb));
   height: 40px;
   position: relative;
   display: flex;
@@ -19,7 +20,9 @@
 .period::before {
   content: "";
   position: absolute;
-  inset-inline: 10px;
+  left: var(--thumb);
+  width: calc(var(--stride) - var(--thumb));
+  box-shadow: var(--stride) 0 var(--ink);
   height: 2px;
   background: var(--ink);
 }
@@ -58,18 +61,17 @@
   font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.035em;
-  background: var(--paper);
   pointer-events: none;
 }
 .period .thumb {
   position: absolute;
-  left: calc((100% - var(--thumb)) * var(--step) / 2);
+  left: 0;
+  translate: calc(var(--stride) * var(--step)) 0;
   background: var(--lime);
   clip-path: var(--cut-b);
-  rotate: -3deg;
-  font-weight: 900;
+  rotate: -2deg;
   transition:
-    left 160ms var(--ease),
+    translate 160ms var(--ease),
     scale 140ms var(--ease);
 }
 .period:hover .thumb,
@@ -80,28 +82,61 @@
   transition: scale 120ms var(--ease);
   scale: 0.97;
 }
-#team[data-multi] {
-  width: min(100% - 56px, 1250px);
-}
-#team[data-multi="3"] {
-  max-width: 860px;
-}
-#team[data-multi] .art {
-  width: 102px;
-}
-#team[data-multi] .friends-intro {
-  gap: 12px;
-  padding-block: 0 8px;
-}
-#team[data-multi] #friends-title {
-  font-size: clamp(32px, 3.5vw, 40px);
+/* Use the same frame across desktop periods. Only the board contents change. */
+@media (min-width: 761px) {
+  #reader {
+    --calendar-width: min(100% - 64px, 1160px);
+    --board-height: clamp(444px, 100dvh - 290px, 772px);
+  }
+  #reader header > div,
+  #team.almanac {
+    width: var(--calendar-width);
+    max-width: none;
+    padding-inline: 0;
+  }
+  #team.almanac {
+    margin-top: 12px;
+  }
+  #team .art {
+    width: 102px;
+  }
+  #team .friends-intro {
+    gap: 12px;
+    padding-block: 0 8px;
+    height: 100px;
+  }
+  #team #friends-title {
+    font-size: clamp(32px, 3.5vw, 40px);
+  }
+  #team .friends-heading:has(#speech:not([hidden])) #friends-title {
+    display: block;
+  }
+  #team .date .month-picker > button {
+    width: 180px;
+    font-variant-numeric: tabular-nums;
+  }
+  #team #speech {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: min(42%, 390px);
+    padding: 8px 12px;
+    font-size: 20px;
+    animation: none;
+  }
+  .notes {
+    height: var(--board-height);
+  }
+  #team footer {
+    margin-top: 10px;
+    min-height: 34px;
+  }
 }
 .period-board {
   --axis: 62px;
   --label: 52px;
   --column: 170px;
-  --board-height: calc(100dvh - 290px);
-  --min-note: 38px;
   --gutter: 3px;
   height: var(--board-height);
   min-height: 380px;
@@ -134,7 +169,7 @@
 .rank-scale {
   position: sticky;
   left: 0;
-  z-index: 2;
+  z-index: 5;
   background: var(--paper);
 }
 .rank-scale span,
@@ -167,7 +202,7 @@
 .day-label {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 4;
   background: var(--paper);
 }
 #team .day-label {
@@ -218,15 +253,11 @@
   --tile: var(--lime);
 }
 .date-notes .reading-row:before {
-  rotate: -0.8deg;
-  transition: rotate 0.18s var(--ease);
+  rotate: -0.32deg;
 }
 .date-notes .reading-row:nth-child(2n):before {
-  rotate: 0.65deg;
+  rotate: 0.28deg;
   clip-path: var(--cut-b);
-}
-.date-notes .reading-row:has(.member:hover):before {
-  rotate: 0deg;
 }
 #team .date-notes .member {
   display: flex;
@@ -234,11 +265,6 @@
   align-items: center;
   justify-content: center;
   padding: 6px;
-  min-height: clamp(
-    var(--min-note),
-    calc((var(--board-height) - var(--label)) / 12 - 2 * var(--gutter)),
-    54px
-  );
   text-align: center;
 }
 #team .date-notes .member .meta {
@@ -287,14 +313,17 @@
     width: 16px;
   }
 }
-@media (min-width: 761px) and (max-height: 870px) {
+@media (min-width: 761px) {
   .period-board {
-    --label: 44px;
-    --min-note: 32px;
-    --gutter: 2px;
+    --label: clamp(44px, 5.6dvh, 52px);
+    --gutter: clamp(2px, 1dvh - 6px, 3px);
+  }
+  .period-strip {
+    height: 100%;
+    grid-template-rows: var(--label) repeat(12, minmax(32px, 1fr));
   }
   #team .date-notes .member {
-    padding-block: 3px;
+    padding-block: 2px;
     line-height: 1.2;
   }
   .rank-scale .position {
@@ -324,10 +353,21 @@
   #team[data-multi] #friends-title {
     font-size: clamp(20px, 6.3vw, 32px);
   }
+  #team[data-multi] .friends-intro {
+    gap: 12px;
+    padding-block: 0 8px;
+  }
   .period-board {
     --axis: 44px;
     --label: 44px;
     --board-height: calc(100dvh - 258px);
+  }
+  #team .date-notes .member {
+    min-height: clamp(
+      38px,
+      calc((var(--board-height) - var(--label)) / 12 - 2 * var(--gutter)),
+      54px
+    );
   }
   .rank-scale .position[data-top] {
     font-size: 22px;

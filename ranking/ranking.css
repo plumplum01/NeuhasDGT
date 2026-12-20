@@ -195,30 +195,8 @@
   max-height: 1px;
   overflow: visible;
 }
-/* Keep the character poster's paper edges and palette, with small offsets between notes. */
 .edition .reading-row {
   margin: 0;
-  rotate: var(--tilt, -1.25deg);
-  translate: 0 var(--offset, 0px);
-  transition:
-    rotate 0.18s var(--ease),
-    translate 0.18s var(--ease);
-}
-.edition .reading-row:nth-child(3n + 2) {
-  --tilt: 1.5deg;
-  --offset: 12px;
-}
-.edition .reading-row:nth-child(3n + 3) {
-  --tilt: -0.65deg;
-  --offset: 3px;
-}
-.edition .reading-row:nth-child(4n) {
-  --tilt: 1deg;
-  --offset: 6px;
-}
-.edition .reading-row:nth-child(5n) {
-  --tilt: -1.7deg;
-  --offset: 16px;
 }
 .edition .reading-row:nth-child(even)::before {
   clip-path: var(--cut-b);
@@ -282,21 +260,71 @@
 .edition .member .me {
   font-size: 12px;
 }
-@media (hover: hover) {
-  .edition .reading-row:has(.member:hover) {
-    rotate: 0deg;
-    translate: 0 calc(var(--offset, 0px) - 3px);
-  }
-}
-.edition .reading-row:has(.member:focus-visible) {
-  rotate: 0deg;
-}
 @media (min-width: 761px) {
+  /* Rotate only the paper. Labels, hit areas and ranks stay on the same baseline. */
+  .edition {
+    height: var(--board-height);
+    grid-template-rows: 1.3fr repeat(3, 1fr);
+    align-items: stretch;
+    padding: 8px 5px;
+    gap: 14px;
+  }
+  .edition[inert] {
+    max-height: none;
+  }
+  .edition .reading-row::before {
+    rotate: -0.45deg;
+  }
+  .edition .reading-row:nth-child(even)::before {
+    rotate: 0.4deg;
+  }
   #team .edition .member {
-    padding: 16px 8px 20px;
+    height: 100%;
+    padding: 4px 8px;
   }
   .edition .member .meta {
     row-gap: 5px;
+  }
+  /* Press feedback comes from the paper, keeping the text and hit area still. */
+  #team .member {
+    scale: none;
+  }
+  .reading-row::before {
+    transition: filter 140ms var(--ease);
+  }
+  .reading-row:has(.member:hover)::before {
+    filter: brightness(1.055);
+  }
+  .reading-row:has(.member:active)::before {
+    filter: brightness(0.96);
+  }
+  /* Desktop advice stays attached to its note without resizing any grid track. */
+  .reading-row:has(.member[aria-expanded="true"]) {
+    z-index: 1;
+  }
+  .reading-row:focus-within {
+    z-index: 2;
+  }
+  #team .reading-row .advice {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 12px 10px 4px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 2px 3px var(--ink);
+    max-height: 176px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  #team .reading-row[data-above] .advice {
+    inset-block: auto 100%;
+  }
+  .reading-row[data-above] .member[aria-expanded="true"] .lucide {
+    transform: rotate(-90deg);
+  }
+  .reading-row .advice p {
+    line-height: 1.45;
+    word-break: keep-all;
   }
 }
 @media (max-width: 760px) {
@@ -306,16 +334,15 @@
     padding-inline: 5px;
   }
   .edition .reading-row:nth-child(n) {
-    --offset: 0px;
-    --tilt: -0.85deg;
+    rotate: -0.85deg;
     margin-right: 14px;
   }
   .edition .reading-row:nth-child(2n) {
-    --tilt: 1.05deg;
+    rotate: 1.05deg;
     margin: 0 0 0 14px;
   }
   .edition .reading-row:nth-child(3n) {
-    --tilt: -0.3deg;
+    rotate: -0.3deg;
     margin: 0 7px;
   }
   #team .member .me {

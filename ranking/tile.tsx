@@ -1,4 +1,10 @@
-import { useId, useRef, useState, type KeyboardEventHandler } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEventHandler,
+} from "react";
 import { ChevronRight, Expand } from "lucide-react";
 import mark from "../character/mark.svg";
 import { dayName } from "./controls";
@@ -27,10 +33,34 @@ export function FortuneTile({
   const [open, setOpen] = useState(false);
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  // Keep comparisons in different columns open, but never hide a keyboard
+  // destination under another note in the same desktop column.
+  useEffect(() => {
+    if (!open) return;
+    const row = trigger.current!.closest("article")!;
+    function dismiss(event: Event) {
+      if (!matchMedia("(min-width: 761px)").matches) return;
+      const target = event.target;
+      if (!(target instanceof Element) || target.closest("dialog")) return;
+      const other = target.closest(".reading-row");
+      if (other === row) return;
+      if (!other || other.getAttribute("data-column") === row.dataset.column) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
   return (
     <article
       className="reading-row"
       data-sign={sign}
+      data-column={date ?? (rank - 1) % 3}
+      data-above={rank > 6 || undefined}
       data-highlight={highlighted || undefined}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {

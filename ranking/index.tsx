@@ -120,7 +120,7 @@ function App() {
       if (date === now) url.searchParams.delete("times");
       else url.searchParams.set("times", dateKey(date));
       history.replaceState(null, "", url);
-      window.scrollTo(0, 0);
+      if (matchMedia("(max-width: 760px)").matches) window.scrollTo(0, 0);
     },
     [now],
   );
@@ -130,18 +130,14 @@ function App() {
     setPageKey((n) => n + 1);
     if (
       target !== day &&
-      !matchMedia("(prefers-reduced-motion:reduce)").matches
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      document.querySelector(".notes")?.animate(
-        [
-          {
-            translate: (target < day ? "-24px" : "24px") + " 0",
-            opacity: 0.55,
-          },
-          { translate: "0 0", opacity: 1 },
-        ],
-        { duration: 220, easing: "ease-out" },
-      );
+      document
+        .querySelector(".notes")
+        ?.animate([{ opacity: 0.76 }, { opacity: 1 }], {
+          duration: 150,
+          easing: "ease-out",
+        });
     }
     go(target);
   }
