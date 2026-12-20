@@ -133,6 +133,25 @@ body {
   border-radius: 99px; background: var(--cat);
 }
 
+/* ---------- 표지 ---------- */
+.cover {
+  position: absolute; inset: 0; z-index: 3;
+  background: #f1ecdf;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 10px 28px rgba(0, 0, 0, 0.12);
+  font-family: 'Nanum Myeongjo', 'Batang', serif;
+  padding: 4cqw;
+}
+.cover.is-open { pointer-events: none; }
+.cover-frame {
+  height: 100%; border: 3px double var(--ink);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 4.5cqw 4cqw 4cqw; text-align: center;
+}
+.cover p { margin: 0; }
+.cover-org { font-size: 2.8cqw; font-weight: 700; letter-spacing: 0.32em; color: var(--ink-soft); }
+.cover-title { font-size: 8cqw; font-weight: 800; line-height: 1.25; margin-top: 1.4cqw !important; }
+.cover-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 3cqw; text-align: left; }
+.cover-meta { font-size: 2.7cqw; line-height: 1.8; color: var(--ink-soft); }
 .attach { display: flex; align-items: center; justify-content: space-between; gap: 3cqw; }
 .attach-line { min-height: 1.55em; padding-left: 2.4cqw; font-weight: 700; }
 .slot {
@@ -196,17 +215,28 @@ body {
 
 /* ---------- 보따리 ---------- */
 .bundle {
-  position: absolute; left: 36%; top: 76%; width: 19%;
+  position: absolute; left: 14%; top: 76%; width: 19%;
   z-index: 2; border: 0; padding: 0; background: none;
   -webkit-tap-highlight-color: transparent;
 }
 .bundle:enabled { cursor: pointer; }
 .bundle svg { width: 100%; display: block; overflow: visible; }
-.bundle.is-hinting svg { animation: bundle-hint 2.2s ease-in-out 1.6s infinite; transform-origin: 50% 100%; }
-@keyframes bundle-hint {
-  0%, 60%, 100% { scale: 1 1; }
-  70% { scale: 1.06 0.94; }
-  80% { scale: 0.97 1.04; }
+/* 고양이가 앞발로 툭 칠 때(1.6초 주기, 35% 지점) 보따리가 밀렸다가 돌아온다 */
+.bundle.is-hinting svg { animation: bundle-rock 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes bundle-rock {
+  0%, 100% { rotate: 0deg; }
+  42% { rotate: -8deg; }
+  62% { rotate: 2deg; }
+}
+.bundle.is-hinting::after {
+  content: ""; position: absolute; left: 50%; top: 22%; width: 36%; aspect-ratio: 1;
+  border: 2px solid var(--bundle); border-radius: 50%;
+  translate: -50% -50%; pointer-events: none;
+  animation: bundle-ring 1.6s ease-out infinite;
+}
+@keyframes bundle-ring {
+  0% { scale: 0.5; opacity: 0.9; }
+  100% { scale: 2; opacity: 0; }
 }
 
 /* ---------- 무중력 필드 ---------- */
@@ -238,5 +268,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .corner, .bundle.is-hinting svg { animation: none; }
+  .bundle.is-hinting::after { animation: none; scale: 1.4; opacity: 0.5; }
   .is-zero-g .liftable { animation: none; }
 }

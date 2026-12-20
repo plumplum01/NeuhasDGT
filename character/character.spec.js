@@ -26,7 +26,7 @@ test("종이를 세 번 당겨야 공문서가 공개되고 보따리의 행운 
   page,
 }) => {
   await waitFor(page, "onPaper");
-  await expect(page.locator(".hint")).toContainText("종이 귀퉁이를 당겨 보세요");
+  await expect(page.locator(".hint")).toContainText("귀퉁이를 당겨 보세요");
   await page.locator(".corner").click();
   await page.locator(".corner").click();
   await expect(phase(page)).toHaveAttribute("data-phase", "onPaper");
@@ -42,6 +42,44 @@ test("종이를 세 번 당겨야 공문서가 공개되고 보따리의 행운 
   await expect(page.locator(".slot-item")).toBeVisible();
   await waitFor(page, "margin", 10000);
   await expect(page.locator(".cat")).toHaveCount(0);
+});
+
+test("첫 장은 표지가 덮고 있어서 붙임 칸이 보이지 않으며, 당기면 표지가 치워진다", async ({
+  page,
+}) => {
+  await waitFor(page, "onPaper");
+  const coveredAtSlot = await page.evaluate(() => {
+    const r = document.querySelector(".slot").getBoundingClientRect();
+    const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !!top?.closest(".cover");
+  });
+  expect(coveredAtSlot).toBe(true);
+  await expect(page.locator(".cover")).toContainText("오늘의 지침");
+
+  for (let i = 0; i < 3; i++) await page.locator(".corner").click();
+  await waitFor(page, "revealed");
+  // 표지가 무대 왼쪽 밖으로 완전히 빠져나간다
+  const stageLeft = (await page.locator(".stage").boundingBox()).x;
+  await expect
+    .poll(async () => {
+      const box = await page.locator(".cover").boundingBox();
+      return box.x + box.width - stageLeft;
+    })
+    .toBeLessThan(1);
+});
+
+test("보따리를 열 차례에는 고양이가 자지 않고 보따리를 건드린다", async ({ page }) => {
+  await waitFor(page, "onPaper");
+  for (let i = 0; i < 3; i++) await page.locator(".corner").click();
+  await waitFor(page, "revealed");
+  await expect(page.locator(".cat")).toHaveAttribute("data-pose", /^(tend|reach)$/);
+  const cat = await page.locator(".cat").boundingBox();
+  const bundle = await page.getByRole("button", { name: "보따리 풀기" }).boundingBox();
+  // 보따리는 고양이 바로 옆에 있다
+  expect(cat.x - (bundle.x + bundle.width)).toBeLessThan(cat.width * 0.25);
+  expect(cat.x).toBeGreaterThan(bundle.x);
+  await page.getByRole("button", { name: "보따리 풀기" }).click();
+  await expect(page.locator(".cat")).toHaveAttribute("data-pose", /^(float|bat)$/);
 });
 
 test("공문서는 12별자리와 취소선이 그어진 13번째 줄을 보여 준다", async ({

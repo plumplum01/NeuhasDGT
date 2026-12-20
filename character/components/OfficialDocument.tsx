@@ -1,7 +1,7 @@
 import type { RefObject } from 'react'
-import { motion, type MotionValue } from 'framer-motion'
+import { motion, useReducedMotion, type MotionValue } from 'framer-motion'
 import { luckyLabel, type DailyFortune, type SignId } from '../data/fortune'
-import type { Phase } from '../state/flow'
+import { catOnPaper, type Phase } from '../state/flow'
 import { ItemGlyph } from './ItemGlyph'
 import { MarginNotes, type Note } from './MarginNotes'
 import { Typewriter } from './Typewriter'
@@ -45,6 +45,8 @@ export function OfficialDocument({
   onNotesChange: (n: Note[]) => void
 }) {
   const me = fortune.ranking.find((s) => s.id === userSign)
+  const reduced = !!useReducedMotion()
+  const covered = catOnPaper(phase)
 
   return (
     <motion.div
@@ -122,6 +124,34 @@ export function OfficialDocument({
 
         <MarginNotes notes={notes} enabled={notesEnabled} onChange={onNotesChange} />
 
+      </div>
+
+      {/* 표지: 첫 장을 덮어서 붙임 칸 같은 내용이 눌러 보고 싶은 버튼처럼 보이지 않게 한다 */}
+      <motion.div
+        className={`cover ${covered ? '' : 'is-open'}`}
+        initial={false}
+        animate={covered ? { x: '0%', rotate: 0 } : { x: '-125%', rotate: -7 }}
+        transition={
+          covered
+            ? { duration: 0 }
+            : { duration: reduced ? 0.3 : 0.8, delay: reduced ? 0 : 0.7, ease: [0.5, 0, 0.75, 0] }
+        }
+        aria-hidden={!covered}
+      >
+        <div className="cover-frame">
+          <div>
+            <p className="cover-org">천구 별자리 관리국</p>
+            <p className="cover-title">오늘의 지침</p>
+          </div>
+          <div className="cover-bottom">
+            <p className="cover-meta">
+              {fortune.dateLabel}
+              <br />
+              {fortune.docNo} · 수신 {me?.name}
+            </p>
+            <span className="seal">관리국<br />직인</span>
+          </div>
+        </div>
         {dragEnabled && (
           <button
             type="button"
@@ -133,7 +163,7 @@ export function OfficialDocument({
             }}
           />
         )}
-      </div>
+      </motion.div>
     </motion.div>
   )
 }

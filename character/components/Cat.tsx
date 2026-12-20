@@ -13,6 +13,8 @@ export type CatPose =
   | 'sit'      // 책상에 비켜 앉음
   | 'float'    // 무중력에서 둥실
   | 'bat'      // 앞발로 물건 툭
+  | 'tend'     // 보따리를 앞발로 툭툭 건드림 (열어 보라는 신호)
+  | 'reach'    // 같은 자세, 움직임 줄이기 설정용 정지 버전
   | 'dissolve' // 점으로 흩어지며 떠남
   | 'gone'
 
@@ -44,6 +46,11 @@ const body: Variants = {
     rotate: [0, -7, 5, 0], y: -6, scaleX: 1, scaleY: 1, opacity: 1,
     transition: { duration: 0.6 },
   },
+  tend: {
+    rotate: [0, -5, 0, 0], y: [0, -1, 0, 0], scaleX: 1, scaleY: 1, opacity: 1,
+    transition: { duration: 1.6, repeat: Infinity, ease: 'easeInOut', times: [0, 0.35, 0.5, 1] },
+  },
+  reach: { rotate: -3, y: 0, scaleX: 1, scaleY: 1, opacity: 1, transition: { duration: 0.2 } },
   dissolve: {
     opacity: 0, scaleX: 0.85, scaleY: 0.85, y: -10,
     transition: { duration: 0.8, delay: 0.2 },
@@ -61,11 +68,18 @@ const paw: Variants = {
     opacity: [0, 1, 1, 0], x: [0, -10, -18, 0], y: [0, -18, -6, 0], rotate: [0, -35, 10, 0],
     transition: { duration: 0.6 },
   },
+  tend: {
+    opacity: 1, x: [0, -30, -30, 0], y: [0, -6, -3, 0], rotate: [0, -8, -8, 0],
+    transition: { duration: 1.6, repeat: Infinity, ease: 'easeInOut', times: [0, 0.35, 0.5, 1] },
+  },
+  reach: { opacity: 1, x: -26, y: -4, rotate: -8, transition: { duration: 0.2 } },
   dissolve: { opacity: 0 },
   gone: { opacity: 0 },
 }
 
-const OPEN_EYES: CatPose[] = ['sit', 'float', 'bat']
+const OPEN_EYES: CatPose[] = ['sit', 'float', 'bat', 'tend', 'reach']
+/** 보따리 쪽(왼쪽)을 바라보는 포즈 */
+const LOOKS_LEFT: CatPose[] = ['tend', 'reach']
 
 export function Cat({
   pose,
@@ -90,10 +104,12 @@ export function Cat({
     [],
   )
   const eyesOpen = OPEN_EYES.includes(pose)
+  const look = LOOKS_LEFT.includes(pose) ? -2.4 : 0
 
   return (
     <motion.div
       className="cat"
+      data-pose={pose}
       initial={false}
       animate={layout}
       transition={layoutTransition}
@@ -132,9 +148,11 @@ export function Cat({
           <path d="M46 76 q6 5 12 0" />
           <path d="M70 76 q6 5 12 0" />
         </motion.g>
-        <motion.g animate={{ opacity: eyesOpen ? 1 : 0 }} fill="var(--cat-dot)">
-          <path d="M46 74 h12 q-6 7 -12 0 Z" />
-          <path d="M70 74 h12 q-6 7 -12 0 Z" />
+        <motion.g animate={{ opacity: eyesOpen ? 1 : 0 }}>
+          <circle cx="52" cy="75" r="6" fill="var(--cat-dot)" />
+          <circle cx="76" cy="75" r="6" fill="var(--cat-dot)" />
+          <ellipse cx={52 + look} cy="75" rx="1.9" ry="4.4" fill="var(--cat)" />
+          <ellipse cx={76 + look} cy="75" rx="1.9" ry="4.4" fill="var(--cat)" />
         </motion.g>
         <circle cx="64" cy="86" r="2" fill="var(--cat-inner)" />
 

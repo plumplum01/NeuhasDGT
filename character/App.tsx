@@ -21,9 +21,9 @@ import type { Note } from './components/MarginNotes'
 
 // 고양이 위치 (stage 기준 %)
 const CAT_ON_PAPER: CatLayout = { left: '9%', top: '17%', width: '82%' }
-const CAT_ON_DESK: CatLayout = { left: '5%', top: '71%', width: '30%' }
+const CAT_ON_DESK: CatLayout = { left: '33%', top: '71%', width: '30%' }
 const CAT_HOP: CatLayout = {
-  left: ['9%', '12%', '5%'],
+  left: ['9%', '12%', '33%'],
   top: ['17%', '8%', '71%'],
   width: ['82%', '50%', '30%'],
 }
@@ -97,7 +97,7 @@ export default function App() {
   const getSlot = useCallback(() => centerOf(slotRef.current), [centerOf])
 
   // 고양이 상태
-  const pose = catPose(phase, pulls, pressing)
+  const pose = catPose(phase, pulls, pressing, reduced)
   const catLayout: CatLayout =
     catOnPaper(phase) ? CAT_ON_PAPER : phase === 'revealing' && !reduced ? CAT_HOP : CAT_ON_DESK
   const catTransition: Transition =
@@ -212,7 +212,7 @@ export default function App() {
   )
 }
 
-function catPose(phase: Phase, pulls: number, pressing: boolean): CatPose {
+function catPose(phase: Phase, pulls: number, pressing: boolean, reduced: boolean): CatPose {
   switch (phase) {
     case 'empty':
     case 'arriving':
@@ -222,6 +222,9 @@ function catPose(phase: Phase, pulls: number, pressing: boolean): CatPose {
       return pressing && pulls === 1 ? 'resist' : 'loaf'
     case 'revealing':
       return 'stretch'
+    case 'revealed':
+      // 보따리를 앞발로 툭툭 건드리며 열어 보라고 알린다 (자는 모습이 아니다)
+      return reduced ? 'reach' : 'tend'
     case 'zeroG':
       return 'float'
     case 'batting':
@@ -238,7 +241,7 @@ function catPose(phase: Phase, pulls: number, pressing: boolean): CatPose {
 /** 고양이 대사가 아닌, 아주 작은 UI 어포던스 문구 */
 function Hint({ phase, pulls }: { phase: Phase; pulls: number }) {
   let text = ''
-  if (phase === 'onPaper') text = pulls === 0 ? '종이 귀퉁이를 당겨 보세요' : ''
+  if (phase === 'onPaper') text = pulls === 0 ? '표지 귀퉁이를 당겨 보세요' : ''
   if (phase === 'revealed') text = '보따리를 눌러 보세요'
   if (phase === 'margin') text = '여백을 눌러 끄적여 보세요'
   return (
