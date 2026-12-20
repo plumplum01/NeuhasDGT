@@ -33,6 +33,7 @@ export function editions(today: number) {
   const press = pressForToday(dateKey(today));
   const memberSign = press.signs?.[press.me];
   return {
+    muted: press.muted !== false,
     memberSign:
       Number.isInteger(memberSign) && signs[memberSign]
         ? (memberSign as number)

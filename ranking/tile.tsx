@@ -1,43 +1,98 @@
-import type { KeyboardEventHandler } from "react";
-import { Zodiac } from "../character/components/art";
+import { useId, useRef, useState, type KeyboardEventHandler } from "react";
+import { ChevronRight, Expand } from "lucide-react";
+import mark from "../character/mark.svg";
 import { signs } from "../character/fortune";
 import type { Reading } from "./editions";
 
 type FortuneTileProps = {
-  date: string;
   result: Reading;
   highlighted: boolean;
-  current: boolean;
   onKeyDown: KeyboardEventHandler<HTMLButtonElement>;
-  onClick: () => void;
+  onOpen: () => void;
+  onDetail: () => void;
 };
 
+// Use the same reading-row / member / advice contract as the character team's memberRow.
 export function FortuneTile({
-  date,
   result,
   highlighted,
-  current,
   onKeyDown,
-  onClick,
+  onOpen,
+  onDetail,
 }: FortuneTileProps) {
-  const { rank, sign, forecast } = result;
-  const name = signs[sign][0];
+  const { rank, sign, forecast, advice } = result;
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const phrase =
+    ("phrase" in result &&
+      typeof result.phrase === "string" &&
+      result.phrase) ||
+    forecast.split(" ").slice(0, 2).join(" ");
+  const start = highlighted ? forecast.indexOf(phrase) : -1;
   return (
-    <button
-      className="fortune"
-      data-rank={rank}
+    <article
+      className="reading-row"
       data-highlight={highlighted || undefined}
-      tabIndex={current ? 0 : -1}
-      aria-label={date + " " + rank + "위 " + name + " " + forecast}
-      aria-haspopup="dialog"
-      onKeyDown={onKeyDown}
-      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+          trigger.current?.focus({ preventScroll: true });
+        }
+      }}
     >
-      <span>
-        <Zodiac sign={sign} />
-        {name}
-      </span>
-      <span>{forecast}</span>
-    </button>
+      <button
+        ref={trigger}
+        className="member fortune"
+        data-rank={rank}
+        aria-expanded={open}
+        aria-controls={id}
+        onKeyDown={onKeyDown}
+        onClick={() => {
+          setOpen(!open);
+          if (!open) {
+            onOpen();
+            requestAnimationFrame(() =>
+              document
+                .getElementById(id)
+                ?.scrollIntoView({ block: "nearest", inline: "nearest" }),
+            );
+          }
+        }}
+      >
+        <span className="meta">
+          <span className="rank">
+            {rank}
+            <small>위</small>
+          </span>
+          <b>{signs[sign][0]}</b>
+          {highlighted && <span className="tag me">선택</span>}
+          <ChevronRight size={16} />
+        </span>
+        <span className="forecast">
+          {start < 0 ? (
+            forecast
+          ) : (
+            <>
+              {forecast.slice(0, start)}
+              <mark>{phrase}</mark>
+              {forecast.slice(start + phrase.length)}
+            </>
+          )}
+        </span>
+      </button>
+      <div className="advice" id={id} hidden={!open}>
+        <p>
+          <img width="22" height="22" alt="하또의 조언" src={mark} />
+          {advice}
+        </p>
+        <div className="actions">
+          <button className="small" aria-haspopup="dialog" onClick={onDetail}>
+            <Expand size={14} />
+            크게 보기
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }

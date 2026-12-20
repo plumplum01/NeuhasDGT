@@ -1,9 +1,9 @@
 import {
+  useState,
   useEffect,
-  useLayoutEffect,
+  useCallback,
   useMemo,
   useRef,
-  useState,
   type KeyboardEvent,
 } from "react";
 import { createRoot } from "react-dom/client";
@@ -12,7 +12,9 @@ import {
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
-  ListCollapse,
+  ChartNoAxesColumn,
+  Volume2,
+  VolumeX,
   List,
 } from "lucide-react";
 import "@fontsource-variable/inter-tight";
@@ -22,57 +24,43 @@ import "../character/style.css";
 import "../character/poster.css";
 import "./ranking.css";
 import { Button } from "../character/components/ui/button";
-import { Hatto } from "../character/components/art";
-import { FortuneTile } from "./tile";
 import { Masthead } from "../character/components/masthead";
+import { HattoEditor } from "../character/components/art";
+import { chime, hop } from "../character/components/feedback";
 import { signs } from "../character/fortune";
-import { dateKey, parts, today, weekday } from "../calendar";
-import { editions, earliest, initialDay, type Reading } from "./editions";
-import {
-  dayName,
-  Details,
-  MonthPicker,
-  SignPicker,
-  weekdays,
-} from "./controls";
+import { today, dateKey } from "../calendar";
+import { earliest, editions, initialDay, type Reading } from "./editions";
+import { FortuneTile } from "./tile";
+import { DayPages } from "./day-pages";
+import { Details, MonthPicker, SignPicker } from "./controls";
 
-const bounded = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
 const highlightKey = "neuhas.calendar.highlight.v1";
-function savedSign(): number | null {
+function savedSign() {
   try {
     const value = localStorage.getItem(highlightKey);
     if (value !== null && signs[Number(value)]) return Number(value);
   } catch {
-    /* Storage is optional. */
+    /* The calendar works without local storage. */
   }
   return null;
 }
-const ranks = signs.map((_, i) => i + 1);
-const reduced = matchMedia("(prefers-reduced-motion:reduce)");
 
 function App() {
-  const grid = useRef<HTMLDivElement>(null);
-  const axis = useRef<HTMLDivElement>(null);
-  const [compact, setCompact] = useState(false);
   const [now, setNow] = useState(today);
+  const [day, setDay] = useState(() => initialDay(now));
   const [revision, setRevision] = useState(0);
   const press = useMemo(() => editions(now), [now, revision]);
-  const [override, setSign] = useState(() => savedSign());
+  const [muted, setMuted] = useState(press.muted);
+  const [override, setSign] = useState(savedSign);
   const sign = override ?? press.memberSign;
-  const [day, setDay] = useState(() => initialDay(now));
-  const anchor = useRef(day);
-  const [detail, setDetail] = useState<{ day: number; result: Reading } | null>(
+  const [compact, setCompact] = useState(false);
+  const [detail, setDetail] = useState<Reading | null>(null);
+  const [speech, setSpeech] = useState<{ text: string; mood: string } | null>(
     null,
   );
-  const [size, setSize] = useState({ count: 7, width: 0 });
-  const { count, width } = size;
-  const [first, setFirst] = useState(day - count + 1);
-  const [cursor, setCursor] = useState({ day, rank: 1 });
-  const todayReading = press.rows(now).find((r) => r.sign === sign)!;
-  const last = first + count - 1;
-  const activeDay = day >= first && day <= last ? day : last;
-  const limit = (d: number) => bounded(d, earliest, now - count + 1);
+  const talkIndex = useRef(0);
+  const selected = press.rows(day).find((r) => r.sign === sign)!;
+  const isToday = day === now;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(today()), 30000);
@@ -85,316 +73,194 @@ function App() {
       window.removeEventListener("pageshow", update);
     };
   }, []);
-  useLayoutEffect(() => {
-    const box = grid.current!;
-    const observer = new ResizeObserver(() => {
-      const space = box.clientWidth - axis.current!.offsetWidth;
-      const count =
-        space >= 1050
-          ? 7
-          : space >= 780
-            ? 5
-            : space >= 468
-              ? 3
-              : space >= 280
-                ? 2
-                : 1;
-      setSize({ count, width: space / count });
-    });
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, []);
-  // Keep the chosen day visible on resize. Only the viewport and its neighbors are mounted.
-  useLayoutEffect(() => {
-    if (!width) return;
-    const start = limit(anchor.current - count + 1);
-    setFirst(start);
-    grid.current!.scrollLeft = (start - earliest) * width;
-  }, [width, count]);
-  useLayoutEffect(() => {
-    anchor.current = activeDay;
-  }, [activeDay]);
-
-  function go(d: number, focusDay = d) {
-    const next = limit(d - count + 1);
-    const target = bounded(focusDay, earliest, now);
-    setDay(target);
-    setCursor((c) => ({ ...c, day: target }));
-    const box = grid.current!;
-    const smooth = !reduced.matches && Math.abs(next - first) <= count * 2;
-    if (!smooth) setFirst(next);
-    box.scrollTo({
-      left: (next - earliest) * width,
-      behavior: smooth ? "smooth" : "instant",
-    });
-  }
-  function move(e: KeyboardEvent<HTMLButtonElement>, d: number, rank: number) {
-    const moves: Record<string, number[]> = {
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1],
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-      Home: [0, 1 - rank],
-      End: [0, 12 - rank],
-    };
-    if (!moves[e.key]) return;
-    e.preventDefault();
-    const [x, y] = moves[e.key];
-    const next = bounded(d + x, earliest, now);
-    const nextRank = bounded(rank + y, 1, 12);
-    const el = grid.current!.querySelector<HTMLButtonElement>(
-      '[data-day="' + next + '"] [data-rank="' + nextRank + '"]',
-    );
-    if (!el) return;
-    setDay(next);
-    setCursor({ day: next, rank: nextRank });
-    el.focus({ preventScroll: true });
-    el.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-      behavior: "instant",
-    });
-  }
   useEffect(() => {
-    const box = grid.current!;
-    function align() {
-      if (!width || drag.current?.active) return;
-      const x = Math.round(box.scrollLeft / width) * width;
-      if (Math.abs(x - box.scrollLeft) > 1)
-        box.scrollTo({
-          left: x,
-          behavior: reduced.matches ? "instant" : "smooth",
-        });
-    }
-    box.addEventListener("scrollend", align);
-    return () => box.removeEventListener("scrollend", align);
-  }, [width]);
-  const drag = useRef<{
-    x: number;
-    y: number;
-    left: number;
-    active: boolean;
-  } | null>(null);
-  const suppress = useRef(false);
-  const columns = Array.from(
-    { length: count + 6 },
-    (_, i) => first + i - 3,
-  ).filter((d) => d >= earliest && d <= now);
-  const tabDay = bounded(cursor.day, first, last);
+    if (!speech) return;
+    const timer = setTimeout(() => setSpeech(null), 3600);
+    return () => clearTimeout(timer);
+  }, [speech]);
+  function tell(text: string, mood: string) {
+    setSpeech({ text, mood });
+    if (!muted) chime();
+  }
+  function talk() {
+    const replies = [
+      signs[sign][0] + "는 " + selected.rank + "위야. " + selected.forecast,
+      selected.advice,
+    ];
+    const i = talkIndex.current++ % replies.length;
+    tell(replies[i], i ? "edit" : "wink");
+  }
 
+  const go = useCallback(
+    (target: number) => {
+      const date = Math.max(earliest, Math.min(now, target));
+      setDay(date);
+      setSpeech(null);
+      setDetail(null);
+      talkIndex.current = 0;
+      const url = new URL(location.href);
+      if (date === now) url.searchParams.delete("times");
+      else url.searchParams.set("times", dateKey(date));
+      history.replaceState(null, "", url);
+      window.scrollTo(0, 0);
+    },
+    [now],
+  );
+  function pageTo(target: number) {
+    if (
+      target !== day &&
+      !matchMedia("(prefers-reduced-motion:reduce)").matches
+    ) {
+      document.querySelector(".day-pages")?.animate(
+        [
+          {
+            translate: (target < day ? "-24px" : "24px") + " 0",
+            opacity: 0.55,
+          },
+          { translate: "0 0", opacity: 1 },
+        ],
+        { duration: 220, easing: "ease-out" },
+      );
+    }
+    go(target);
+  }
+  function move(e: KeyboardEvent<HTMLButtonElement>, rank: number) {
+    const stride = matchMedia("(max-width:760px)").matches ? 1 : 3;
+    const next: Record<string, number> = {
+      ArrowLeft: rank - 1,
+      ArrowRight: rank + 1,
+      ArrowUp: rank - stride,
+      ArrowDown: rank + stride,
+      Home: 1,
+      End: 12,
+    };
+    if (!(e.key in next)) return;
+    e.preventDefault();
+    const dest = Math.max(1, Math.min(12, next[e.key]));
+    const el = e.currentTarget
+      .closest("section")
+      ?.querySelector<HTMLButtonElement>('[data-rank="' + dest + '"]');
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
   return (
     <>
-      <Masthead onHome={() => go(now)}>
-        <span className="current-view" aria-current="page">
-          <CalendarDays />
-          운세 캘린더
-        </span>
+      <Masthead onHome={() => pageTo(now)}>
         <Button asChild variant="ghost">
           <a href="./schedule.html" aria-label="내 일정">
-            <CalendarCheck />
+            <CalendarDays />
             <span>내 일정</span>
           </a>
+        </Button>
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label="효과음"
+          aria-pressed={!muted}
+          onClick={() => {
+            if (muted) chime();
+            setMuted(!muted);
+          }}
+        >
+          {muted ? <VolumeX /> : <Volume2 />}
         </Button>
         <span className="divider" />
         <SignPicker
           sign={sign}
           choose={(i) => {
             setSign(i);
+            setSpeech(null);
+            talkIndex.current = 0;
             try {
               localStorage.setItem(highlightKey, String(i));
             } catch {
-              /* Keep in-memory selection. */
+              /* Keep this session's selection. */
             }
           }}
         />
       </Masthead>
-      <main className="almanac">
-        <div className="toolbar">
-          <h1 className="sr-only">별자리 운세 캘린더</h1>
-          <MonthPicker
-            day={activeDay}
-            today={now}
-            go={(d) => go(d + Math.floor(count / 2), d)}
-          />
-          <div className="pagination">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="이전 날짜"
-              disabled={first === earliest}
-              onClick={() => go(last - count)}
-            >
-              <ChevronLeft />
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                go(now);
-                grid.current!.scrollTop = 0;
-              }}
-            >
-              오늘
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="다음 날짜"
-              disabled={last === now}
-              onClick={() => go(last + count)}
-            >
-              <ChevronRight />
-            </Button>
-          </div>
-          <button
-            className="today-note"
-            aria-label={
-              "오늘 " +
-              signs[sign][0] +
-              " " +
-              todayReading.rank +
-              "위 운세 보기"
-            }
-            data-step="result"
-            onClick={() => setDetail({ day: now, result: todayReading })}
-          >
-            <span>
-              오늘 {signs[sign][0]}는 <b>{todayReading.rank}위!</b>
-            </span>
-            <Hatto />
+      <main id="team" className="almanac">
+        <div className="heading">
+          <button className="small" onClick={() => setDetail(selected)}>
+            <ChevronLeft />내 운세
           </button>
-        </div>
-        <div
-          ref={grid}
-          className="ranking-grid"
-          data-compact={compact || undefined}
-          role="region"
-          aria-label="날짜별 별자리 운세 순위"
-          onScroll={(e) => {
-            if (!width) return;
-            const start = limit(
-              earliest + Math.round(e.currentTarget.scrollLeft / width),
-            );
-            if (start !== first) {
-              setFirst(start);
-            }
-          }}
-          onPointerDown={(e) => {
-            suppress.current = false;
-            if (e.pointerType === "mouse" && e.button === 0)
-              drag.current = {
-                x: e.clientX,
-                y: e.clientY,
-                left: e.currentTarget.scrollLeft,
-                active: false,
-              };
-          }}
-          onPointerMove={(e) => {
-            const p = drag.current;
-            if (!p || !e.buttons) return;
-            const dx = e.clientX - p.x;
-            if (
-              !p.active &&
-              Math.abs(dx) > 6 &&
-              Math.abs(dx) > Math.abs(e.clientY - p.y)
-            ) {
-              p.active = true;
-              suppress.current = true;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              e.currentTarget.classList.add("dragging");
-            }
-            if (p.active) e.currentTarget.scrollLeft = p.left - dx;
-          }}
-          onLostPointerCapture={(e) => {
-            e.currentTarget.classList.remove("dragging");
-            drag.current = null;
-          }}
-          onPointerUp={(e) => {
-            if (drag.current?.active) {
-              const box = e.currentTarget;
-              box.scrollTo({
-                left: Math.round(box.scrollLeft / width) * width,
-                behavior: reduced.matches ? "instant" : "smooth",
-              });
-            }
-            drag.current = null;
-          }}
-          onClickCapture={(e) => {
-            if (suppress.current && e.detail) {
-              e.stopPropagation();
-              suppress.current = false;
-            }
-          }}
-        >
-          <div
-            className="strip"
-            style={{
-              width:
-                width * (now - earliest + 1) + (axis.current?.offsetWidth ?? 0),
-            }}
+          <button
+            className="small"
+            aria-pressed={compact}
+            onClick={() => setCompact(!compact)}
           >
-            <div className="rank-axis" ref={axis}>
-              <div className="date-head">순위</div>
-              {ranks.map((n) => (
-                <div className="position" key={n}>
-                  {n}
-                  <small>위</small>
-                </div>
-              ))}
-            </div>
-            {width > 0 &&
-              columns.map((d) => (
-                <section
-                  key={d}
-                  data-day={d}
-                  aria-label={dayName(d)}
-                  className="edition"
-                  style={{ left: (d - earliest) * width, width }}
-                >
-                  <h2
-                    className="date-head"
-                    data-selected={(d === day && d !== now) || undefined}
-                    aria-current={d === now ? "date" : undefined}
-                  >
-                    <time dateTime={dateKey(d)}>
-                      {parts(d).getUTCMonth() !==
-                        parts(activeDay).getUTCMonth() && (
-                        <small>{parts(d).getUTCMonth() + 1}/</small>
-                      )}
-                      {parts(d).getUTCDate()}
-                    </time>
-                    <span>{weekdays[weekday(d)]}</span>
-                    {d === now && <b>오늘</b>}
-                  </h2>
-                  {press.rows(d).map((result) => (
-                    <FortuneTile
-                      key={result.sign}
-                      date={dayName(d)}
-                      result={result}
-                      highlighted={result.sign === sign}
-                      current={tabDay === d && cursor.rank === result.rank}
-                      onKeyDown={(e) => move(e, d, result.rank)}
-                      onClick={() => {
-                        setCursor({ day: d, rank: result.rank });
-                        setDay(d);
-                        setDetail({ day: d, result });
-                      }}
-                    />
-                  ))}
-                </section>
-              ))}
-          </div>
-        </div>
-        <div className="colophon">
-          <span>뉴하스 타임즈 · 예시 운세</span>
-          <button aria-pressed={compact} onClick={() => setCompact(!compact)}>
-            {compact ? <List /> : <ListCollapse />}
+            {compact ? <List /> : <ChartNoAxesColumn />}
             {compact ? "운세 요약 보기" : "순위만 보기"}
           </button>
+          <button className="small" onClick={() => pageTo(now)}>
+            <CalendarCheck />
+            오늘
+          </button>
         </div>
+        <div className="feature">
+          <div className="friends-intro">
+            <div className="art">
+              <HattoEditor
+                mood={speech?.mood}
+                onPet={() => tell("잠깐 쉬었다 갈까?", "love")}
+                onTalk={talk}
+              />
+            </div>
+            <div className="friends-heading">
+              <div className="date">
+                <button
+                  aria-label="이전 날짜"
+                  disabled={day === earliest}
+                  onClick={() => pageTo(day - 1)}
+                >
+                  <ChevronLeft />
+                </button>
+                <MonthPicker day={day} today={now} go={pageTo} />
+                <button
+                  aria-label="다음 날짜"
+                  disabled={isToday}
+                  onClick={() => pageTo(day + 1)}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
+              <h1 id="friends-title">
+                {isToday ? "오늘" : "이날"} 별자리 운세는?
+              </h1>
+              <div id="speech" hidden={!speech} role="status">
+                {speech?.text}
+              </div>
+            </div>
+          </div>
+          <div className="notes" data-compact={compact || undefined}>
+            <DayPages day={day} today={now} go={go}>
+              {(d) =>
+                press.rows(d).map((result) => (
+                  <FortuneTile
+                    key={result.sign + "-" + (d === day) + "-" + compact}
+                    result={result}
+                    highlighted={result.sign === sign}
+                    onKeyDown={(e) => move(e, result.rank)}
+                    onOpen={() => {
+                      hop();
+                      if (!muted) chime();
+                    }}
+                    onDetail={() => setDetail(result)}
+                  />
+                ))
+              }
+            </DayPages>
+          </div>
+        </div>
+        <footer>
+          <span>뉴하스 타임즈 · 운세 캘린더</span>
+          <span>예시 운세</span>
+        </footer>
       </main>
-      {detail && <Details {...detail} onClose={() => setDetail(null)} />}
+      {detail && (
+        <Details day={day} result={detail} onClose={() => setDetail(null)} />
+      )}
     </>
   );
 }
-
 createRoot(document.getElementById("reader")!).render(<App />);

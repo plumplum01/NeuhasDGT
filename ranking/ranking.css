@@ -1,46 +1,3 @@
-#reader {
-  --gutter: clamp(16px, 4.2vw, 92px);
-  --axis: 72px;
-  --date: 58px;
-  --row: clamp(94px, 10vh, 118px);
-  --rule: 1px solid #1113;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-}
-#reader header > div,
-.almanac {
-  max-width: 1850px;
-  width: 100%;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-#reader [data-slot="button"] {
-  border-radius: 0;
-  font-weight: 800;
-}
-.current-view,
-.divider,
-.today-note,
-.pagination,
-.picker-title,
-.toolbar,
-.date-head,
-.fortune > span:first-child,
-.position,
-.colophon {
-  display: flex;
-  align-items: center;
-}
-.current-view {
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 850;
-  padding-inline: 12px;
-}
-.current-view svg {
-  width: 17px;
-}
 .divider {
   height: 20px;
   border-left: 1px solid;
@@ -66,71 +23,6 @@
 }
 .sign-picker > button {
   padding-inline: 4px;
-}
-.almanac {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  flex-direction: column;
-}
-.toolbar {
-  height: 106px;
-  gap: 24px;
-  flex: none;
-}
-.month-picker > button {
-  font-size: clamp(32px, 3vw, 50px);
-  letter-spacing: -0.036em;
-  word-spacing: 0.045em;
-  padding: 0;
-  gap: 14px;
-  line-height: 1;
-  height: auto;
-}
-#reader .month-picker > button {
-  font-weight: 900;
-}
-.month-picker > button svg {
-  width: 22px;
-  height: 22px;
-  stroke-width: 3;
-}
-.pagination {
-  gap: 5px;
-}
-.pagination button {
-  box-shadow: none;
-  font-size: 15px;
-  border-width: 2px;
-}
-.pagination svg {
-  stroke-width: 2.6;
-  width: 20px;
-  height: 20px;
-}
-.today-note {
-  align-self: flex-end;
-  margin-left: auto;
-  height: 90%;
-  position: relative;
-  gap: 0;
-}
-.today-note > span:first-child {
-  font: 400 28px/0.95 var(--marker);
-  transform: rotate(-4deg);
-  padding: 8px 13px 4px;
-  background: var(--lime);
-  clip-path: var(--cut-b);
-  margin-right: -6px;
-}
-.today-note .hatto {
-  width: 134px;
-  align-self: flex-end;
-  margin-bottom: -2px;
-  transition: transform 0.18s var(--ease);
-}
-.today-note:hover .hatto {
-  transform: translateY(-4px);
 }
 .chooser {
   position: relative;
@@ -177,6 +69,8 @@
   font-weight: 550;
 }
 .picker-title {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
 }
@@ -208,158 +102,6 @@
 .options [aria-pressed="true"] {
   background: var(--lime);
 }
-.ranking-grid {
-  container-type: size;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #1115 transparent;
-  border-block: 3px solid var(--ink);
-  user-select: none;
-  isolation: isolate;
-  flex: 1;
-  scroll-padding: var(--date) 0 0 var(--axis);
-}
-.strip {
-  position: relative;
-  min-width: 100%;
-}
-.rank-axis {
-  box-shadow: -2px 0 var(--paper);
-  position: sticky;
-  left: 0;
-  z-index: 3;
-  width: var(--axis);
-  background: var(--paper);
-  border-right: 2px solid;
-}
-.edition {
-  position: absolute;
-  top: 0;
-  margin-left: var(--axis);
-  border-right: var(--rule);
-}
-.edition:last-child {
-  border-right: 0;
-}
-.date-head {
-  height: var(--date);
-  background: var(--paper);
-  border-bottom: 2px solid var(--ink);
-  font-weight: 850;
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  gap: 7px;
-  justify-content: center;
-}
-.date-head time {
-  font-size: 28px;
-  letter-spacing: -0.06em;
-  font-weight: 900;
-}
-.date-head span {
-  font-size: 15px;
-}
-.date-head b {
-  font-size: 13px;
-  background: var(--lime);
-  padding: 1px 6px;
-  color: var(--ink);
-  clip-path: var(--cut-b);
-  transform: rotate(-4deg);
-}
-.date-head[aria-current] {
-  background: var(--ink);
-  color: var(--paper);
-}
-.position,
-.fortune {
-  height: var(--row);
-  border-bottom: var(--rule);
-}
-.position {
-  justify-content: center;
-  font-weight: 900;
-  font-size: 29px;
-  letter-spacing: -0.02em;
-  gap: 3px;
-}
-.position small {
-  font-size: 14px;
-  margin-top: 7px;
-}
-.fortune {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  width: 100%;
-  position: relative;
-  isolation: isolate;
-  text-align: left;
-  gap: 5px;
-  padding: 6px clamp(10px, 1.1vw, 23px);
-}
-.fortune > span:first-child {
-  gap: 7px;
-  font-size: 17px;
-  line-height: 1.15;
-  letter-spacing: -0.048em;
-  font-weight: 850;
-}
-.fortune > span:last-child {
-  font-size: clamp(13px, 0.94vw, 16px);
-  line-height: 1.4;
-  font-weight: 530;
-  letter-spacing: -0.03em;
-  color: #43423e;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.fortune::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  z-index: -1;
-  clip-path: var(--cut-a);
-  transition:
-    background-color 0.14s,
-    transform 0.15s var(--ease);
-}
-.fortune:hover::before {
-  background: #fff9;
-}
-.fortune[data-highlight]::before {
-  background: var(--lime);
-  clip-path: var(--cut-b);
-}
-.fortune[data-highlight] .glyph {
-  color: var(--paper);
-  background: var(--ink);
-}
-.fortune[data-highlight] > span:last-child {
-  color: var(--ink);
-  font-weight: 650;
-}
-.fortune[data-highlight]:hover::before {
-  transform: rotate(-1deg) scale(1.02);
-}
-.fortune:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: -4px;
-}
-.dragging,
-.dragging button {
-  cursor: grabbing;
-}
-.colophon {
-  justify-content: space-between;
-  padding: 5px 0 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted-foreground);
-}
 .result-sheet {
   background: transparent;
   border: none;
@@ -382,41 +124,223 @@
 .result-sheet::backdrop {
   background: #1119;
 }
-@media (max-width: 900px) {
-  #reader {
-    --axis: 56px;
-    --gutter: 20px;
-    --row: 96px;
-  }
-  .toolbar {
-    height: 88px;
-    gap: 12px;
-  }
-  .today-note .hatto {
-    width: 103px;
-  }
-  .today-note > span:first-child {
-    font-size: 23px;
-  }
-  .current-view {
-    display: none;
+.friends-intro {
+  position: relative;
+  z-index: 3;
+}
+#team .date .month-picker > button {
+  font-weight: 500;
+  letter-spacing: inherit;
+  border-radius: 0;
+  padding: 0 4px;
+  gap: 2px;
+}
+#team .month-picker > button .lucide {
+  display: none;
+}
+#team .month-picker .options {
+  left: 50%;
+  translate: -50% 0;
+}
+#team .month-picker .mini button {
+  font-size: 14px;
+  border-radius: 0;
+}
+#team .month-picker .picker-title button {
+  padding: 0;
+}
+#team .heading svg,
+#team .date svg {
+  width: 16px;
+  height: 16px;
+}
+#team .feature {
+  padding-inline: 0;
+}
+.day-pages {
+  display: flex;
+  align-items: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  user-select: none;
+}
+.day-pages.dragging {
+  scroll-snap-type: none;
+}
+.day-pages.dragging,
+.day-pages.dragging button {
+  cursor: grabbing;
+}
+.edition {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 13px;
+  align-items: start;
+  padding: 12px 6px 35px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.edition[inert] {
+  max-height: 1px;
+  overflow: visible;
+}
+/* Keep the character poster's paper edges and palette, with small offsets between notes. */
+.edition .reading-row {
+  margin: 0;
+  rotate: var(--tilt, -1.25deg);
+  translate: 0 var(--offset, 0px);
+  transition:
+    rotate 0.18s var(--ease),
+    translate 0.18s var(--ease);
+}
+.edition .reading-row:nth-child(3n + 2) {
+  --tilt: 1.5deg;
+  --offset: 12px;
+}
+.edition .reading-row:nth-child(3n + 3) {
+  --tilt: -0.65deg;
+  --offset: 3px;
+}
+.edition .reading-row:nth-child(4n) {
+  --tilt: 1deg;
+  --offset: 6px;
+}
+.edition .reading-row:nth-child(5n) {
+  --tilt: -1.7deg;
+  --offset: 16px;
+}
+.edition .reading-row:nth-child(even)::before {
+  clip-path: var(--cut-b);
+}
+.edition .reading-row:first-child {
+  --tile: var(--orange);
+}
+.edition .reading-row:nth-child(2),
+.edition .reading-row:nth-child(9),
+.edition .reading-row:nth-child(10) {
+  --tile: var(--pink);
+}
+.edition .reading-row:nth-child(3),
+.edition .reading-row:nth-child(8) {
+  --tile: var(--tan);
+}
+.edition .reading-row:nth-child(4) {
+  --tile: var(--magenta);
+}
+.edition .reading-row:nth-child(12) {
+  --tile: var(--orange);
+}
+.edition .reading-row:nth-child(5),
+.edition .reading-row:nth-child(7) {
+  --tile: var(--blue);
+}
+.edition .reading-row:nth-child(6),
+.edition .reading-row:nth-child(11) {
+  --tile: var(--green);
+}
+.edition .reading-row[data-highlight] {
+  --tile: var(--lime);
+}
+.edition .forecast {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.edition .advice {
+  padding-top: 12px;
+}
+.edition .advice p {
+  overflow-wrap: anywhere;
+}
+.edition .member .me {
+  font-size: 12px;
+}
+@media (hover: hover) {
+  .edition .reading-row:has(.member:hover) {
+    rotate: 0deg;
+    translate: 0 calc(var(--offset, 0px) - 3px);
   }
 }
-@media (max-width: 680px) {
-  #reader {
-    --gutter: 14px;
-    --axis: 48px;
-    --date: 50px;
-    --row: 100px;
+.edition .reading-row:has(.member:focus-visible) {
+  rotate: 0deg;
+}
+[data-compact] .forecast {
+  display: none;
+}
+@media (min-width: 761px) {
+  #team [data-compact] .member .rank {
+    flex-basis: auto;
+    font-size: 42px;
+  }
+  #team [data-compact] .member {
+    padding: 18px 8px;
+  }
+  #team [data-compact] .member .meta {
+    font-size: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .edition {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+    padding-inline: 5px;
+  }
+  .edition .reading-row:nth-child(n) {
+    --offset: 0px;
+    --tilt: -0.85deg;
+    margin-right: 14px;
+  }
+  .edition .reading-row:nth-child(2n) {
+    --tilt: 1.05deg;
+    margin: 0 0 0 14px;
+  }
+  .edition .reading-row:nth-child(3n) {
+    --tilt: -0.3deg;
+    margin: 0 7px;
+  }
+  #team .member .me {
+    margin-left: 0;
+    justify-self: end;
+    margin-right: 22px;
+  }
+  #team .month-picker .options {
+    position: fixed;
+    top: 158px;
+    left: 50%;
+    max-height: calc(100dvh - 178px);
+  }
+  #team .mini button {
+    min-width: 0;
+  }
+  #team .member .rank {
+    font-size: 43px;
+  }
+  #team .member .meta b {
+    font-size: 17px;
+  }
+  #friends-title {
+    font-size: clamp(21px, 7.15vw, 38px);
+  }
+  #team .date .month-picker > button {
+    font-size: 13px;
+    padding: 0;
+  }
+}
+@media (max-width: 639px) {
+  .divider,
+  nav a span {
+    display: none;
   }
   #reader header [data-action="home"] {
     font-size: 18px;
     gap: 5px;
   }
-  .divider,
-  nav a span,
-  .today-note > span:first-child {
-    display: none;
+  #reader nav a[data-slot="button"] {
+    padding: 4px;
   }
   .sign-picker > button {
     font-size: 13px;
@@ -426,69 +350,22 @@
     width: 24px;
     height: 24px;
   }
-  .toolbar {
-    height: 76px;
-    gap: 6px;
-  }
-  .month-picker > button {
-    font-size: 25px;
-    gap: 4px;
-  }
-  .month-picker > button svg {
-    width: 15px;
-  }
-  .pagination {
-    gap: 0;
-  }
-  .pagination [data-slot="button"] {
-    font-size: 13px;
-    height: 32px;
-    width: 30px;
-  }
-  .pagination [data-variant="outline"] {
-    width: auto;
-    padding-inline: 8px;
-  }
-  .today-note .hatto {
-    width: 82px;
-  }
-  .position {
-    font-size: 23px;
-    gap: 1px;
-  }
-  .position small {
-    font-size: 12px;
-  }
-  .fortune > span:first-child {
-    font-size: 16px;
-    gap: 5px;
-  }
-  .date-head time {
-    font-size: 23px;
-  }
-  .date-head span {
-    font-size: 13px;
-  }
-  .rank-axis .date-head {
-    font-size: 14px;
-  }
-  .colophon {
-    font-size: 11px;
-  }
 }
-@media (max-width: 370px) {
-  .today-note,
-  .colophon span + span {
-    display: none;
-  }
-  .toolbar {
-    justify-content: space-between;
-  }
+@media (max-width: 365px) {
   #reader header [data-action="home"] {
     font-size: 16px;
   }
-  nav a[data-slot="button"] {
-    padding: 4px;
+  #reader nav button[data-size="icon"] {
+    width: 26px;
+  }
+  #team .member .meta b {
+    font-size: 15px;
+  }
+  #team .member .me {
+    font-size: 10px;
+  }
+  .art {
+    width: 65px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -499,65 +376,29 @@
   }
 }
 
-.date-head time small {
-  font-size: 0.65em;
-  letter-spacing: -0.01em;
+.edition .member .rank {
+  letter-spacing: -0.055em;
+  column-gap: 0.055em;
 }
-.colophon button {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 0;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 800;
+.edition .rank small {
+  letter-spacing: -0.02em;
 }
-.colophon button:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.edition .forecast mark {
+  text-underline-offset: 2px;
 }
-.colophon svg {
-  width: 16px;
-  height: 16px;
+.edition .forecast {
+  line-height: 1.5;
 }
-.fortune > span:last-child {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+.edition .member .meta b {
+  white-space: nowrap;
 }
-.ranking-grid[data-compact] .strip {
-  --row: max(38px, calc((100cqh - var(--date)) / 12));
-}
-.ranking-grid[data-compact] .fortune > span:last-child {
-  display: none;
-}
-.ranking-grid[data-compact] .fortune::before {
-  inset: 2px 4px;
-}
-.ranking-grid[data-compact] .fortune > span:first-child {
-  font-size: 15px;
-}
-.ranking-grid[data-compact] .position {
-  font-size: 22px;
-}
-.ranking-grid[data-compact] .position small {
-  margin-top: 4px;
-  font-size: 12px;
-}
-.ranking-grid[data-compact] .glyph {
-  width: 22px;
-  height: 22px;
-}
-@media (max-width: 400px) {
-  .month-picker > button {
-    font-size: 23px;
+@media (max-width: 760px) {
+  #team [data-compact] .member .rank {
+    grid-row: 1;
+    font-size: 36px;
   }
-  .today-note .hatto {
-    width: 66px;
+  #team [data-compact] .member {
+    row-gap: 0;
+    padding-block: 8px;
   }
-}
-.date-head[data-selected] time {
-  text-decoration: underline 3px var(--red);
-  text-underline-offset: 5px;
 }
